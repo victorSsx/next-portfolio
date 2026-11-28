@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { siteData, localizeContent, type Project, type ProjectImage } from "../lib/site-data";
 import { useLanguage } from "../lib/LanguageContext";
+import { vitrineCopy, vitrineScreenshotLabel, vitrineTechnologyLabel } from "../lib/vitrine-copy";
+import { VitrineWorkanaSummary } from "./VitrineReviews";
 
 const projects = siteData.projects;
 
@@ -110,6 +112,38 @@ function getDeviceVideos(project: Project, tab: DeviceTab) {
   return project.deviceViews?.find((dv) => dv.device === tab)?.videos ?? [];
 }
 
+function ShowcaseDialog({ children, className, label, labelledBy, dialogRef, onDismiss }: {
+  children: ReactNode;
+  className: string;
+  label?: string;
+  labelledBy?: string;
+  dialogRef: React.RefObject<HTMLDialogElement | null>;
+  onDismiss: () => void;
+}) {
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+      dialog.querySelector<HTMLElement>("[data-dialog-initial-focus]")?.focus({ preventScroll: true });
+    }
+  }, [dialogRef]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className={className}
+      aria-label={label}
+      aria-labelledby={labelledBy}
+      onCancel={(event) => {
+        event.preventDefault();
+        onDismiss();
+      }}
+    >
+      {children}
+    </dialog>
+  );
+}
+
 type ProjectsSectionProps = {
   limit?: number;
   showAllLink?: boolean;
@@ -120,6 +154,8 @@ type ProjectsSectionProps = {
 
 export function ProjectsSection({ limit, showAllLink, showFilter, carousel, showcase }: ProjectsSectionProps = {}) {
   const { t, lang } = useLanguage();
+  const copy = vitrineCopy[lang];
+  const tagLabels: Record<string, string> = copy.tags;
   // Newest first, so recently added projects surface automatically (localized to the UI language)
   const orderedProjects = useMemo(() => [...projects].reverse().map((p) => localizeContent(p, lang)), [lang]);
 
@@ -147,7 +183,10 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
 
   // Nunca mostra o link "ver todos" (vai para /projetos, que tem contato) no modo vitrine/carrossel.
   const hasMore = !carousel && !showcase && Boolean(showAllLink) && !activeTag && projects.length > (limit ?? projects.length);
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const activeProject = orderedProjects.find((project) => project.id === activeProjectId);
+  const detailsDialog = useRef<HTMLDialogElement>(null);
+  const lightboxDialog = useRef<HTMLDialogElement>(null);
   const [deviceTab, setDeviceTab] = useState<DeviceTab>("desktop");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -225,6 +264,7 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
   }, [activeProject, deviceTab, galleryImages]);
 
   const lightboxImages = showcase ? showcaseImages : galleryImages;
+  const lightboxImage = lightboxIdx === null ? undefined : lightboxImages[lightboxIdx];
 
   const deviceVideos = useMemo(
     () => (activeProject ? getDeviceVideos(activeProject, deviceTab) : []),
@@ -232,27 +272,38 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
   );
 
   const openProject = (project: Project) => {
-    setActiveProject(project);
+    setActiveProjectId(project.id);
     setDeviceTab("desktop");
     setLightboxIdx(null);
   };
 
+  const closeLightbox = () => {
+    lightboxDialog.current?.close();
+    setLightboxIdx(null);
+  };
+
+  const closeProject = () => {
+    closeLightbox();
+    detailsDialog.current?.close();
+    setActiveProjectId(null);
+  };
+
   const tabLabel = (tab: DeviceTab) => {
     if (tab === "tablet") return t.projects.modal.tablet;
-    if (tab === "mobile") return t.projects.modal.mobile;
+    if (tab === "mobile") return showcase ? copy.mobile : t.projects.modal.mobile;
     return t.projects.modal.desktop;
   };
 
   useEffect(() => {
     if (lightboxIdx === null) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxIdx(null);
+      if (e.key === "Escape" && !showcase) setLightboxIdx(null);
       if (e.key === "ArrowRight") setLightboxIdx((i) => (i !== null ? Math.min(i + 1, lightboxImages.length - 1) : i));
       if (e.key === "ArrowLeft") setLightboxIdx((i) => (i !== null ? Math.max(i - 1, 0) : i));
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [lightboxIdx, lightboxImages.length]);
+  }, [lightboxIdx, lightboxImages.length, showcase]);
 
   useEffect(() => {
     setLightboxIdx(null);
@@ -291,57 +342,93 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
   );
 
   const renderShowcaseCard = (project: Project, i: number) => (
-    <article className="showcase-card" key={project.id} data-animate>
+    <article
+      className={`showcase-card${activeTag === null && i === 0 ? " showcase-card--featured" : ""}`}
+      key={project.id}
+    >
       <div className="showcase-card__media">
         <img
           src={project.mainImage.src}
-          alt={project.mainImage.alt}
-          loading={i > 1 ? "lazy" : "eager"}
+          alt=""
+          loading={i > 0 ? "lazy" : "eager"}
+          fetchPriority={i === 0 ? "high" : undefined}
         />
       </div>
 
       <div className="showcase-card__content">
-        <div className="showcase-card__topline">
-          <span className="showcase-card__number">{String(i + 1).padStart(2, "0")}</span>
-          <span className="showcase-card__category">{project.category}</span>
-        </div>
-
         <div className="showcase-card__copy">
-          <h3>{project.title}</h3>
-          <p>{project.summary}</p>
+          <p className="showcase-card__category">
+            {project.tags?.length ? project.tags.map((tag) => tagLabels[tag] ?? tag).join(" · ") : project.category}
+          </p>
+          <h2>{project.title}</h2>
+          <p className="showcase-card__summary">{project.summary}</p>
         </div>
 
-        <div className="showcase-card__footer">
-          <ul aria-label={t.projects.modal.technologies}>
-            {project.stack.slice(0, 4).map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-
-          <div className="showcase-card__actions">
-            <button type="button" onClick={() => openProject(project)}>
-              {t.projects.viewDetails} <span aria-hidden="true">↗</span>
-            </button>
-            {project.link ? (
-              <a href={project.link} target="_blank" rel="noopener noreferrer">
-                {t.projects.viewLive}
-              </a>
-            ) : null}
-          </div>
+        <div className="showcase-card__actions">
+          <button type="button" aria-haspopup="dialog" onClick={() => openProject(project)}>
+            {t.projects.viewDetails} <span aria-hidden="true">→</span>
+          </button>
+          {project.link && (
+            <a href={project.link} target="_blank" rel="noopener noreferrer">
+              {t.projects.viewLive} <span aria-hidden="true">↗</span>
+            </a>
+          )}
         </div>
       </div>
     </article>
   );
 
+  const detailsContent = activeProject && (
+    <>
+      <button
+        aria-label={t.projects.modal.closeDetails}
+        className="project-modal__backdrop"
+        onClick={closeProject}
+        type="button"
+        tabIndex={showcase ? -1 : undefined}
+      />
+      <article className="project-modal__panel">
+        <button
+          className="project-modal__close"
+          onClick={closeProject}
+          type="button"
+          data-dialog-initial-focus={showcase ? true : undefined}
+          aria-label={t.projects.modal.closeDetails}
+        >
+          ×
+        </button>
+        {renderProjectDetails(activeProject)}
+      </article>
+    </>
+  );
+  const lightboxContent = renderLightbox();
+
   return (
     <>
       <section className="section projects" id="projetos">
         <div className="section__intro projects__intro">
-          <p className="eyebrow" data-animate>{t.projects.eyebrow}</p>
-          <WordRevealTitle text={t.projects.title} />
-          <div className="projects-stats" data-animate>
+          {showcase ? (
+            <>
+              <h1 className="projects-heading">{copy.title}</h1>
+              <VitrineWorkanaSummary />
+            </>
+          ) : (
+            <>
+              <p className="eyebrow" data-animate>{t.projects.eyebrow}</p>
+              <WordRevealTitle text={t.projects.title} />
+            </>
+          )}
+          <div className="projects-stats" data-animate={showcase ? undefined : true}>
             {t.projects.stats.map((stat, i) => {
               const override = siteData.projectStats?.[i];
+              if (showcase) {
+                return (
+                  <div className="projects-stat" key={stat.label}>
+                    <span className="projects-stat__num">{override?.value ?? stat.value}{override?.suffix ?? stat.suffix}</span>
+                    <span className="projects-stat__label">{stat.label}</span>
+                  </div>
+                );
+              }
               return (
                 <CounterStat
                   key={i}
@@ -355,7 +442,7 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
         </div>
 
         {showFilter && allTags.length > 1 && (
-          <div className="projects-filter" role="group" aria-label="Filtrar projetos por tipo" data-animate>
+          <div className="projects-filter" role="group" aria-label={copy.filter} data-animate={showcase ? undefined : true}>
             <button
               type="button"
               className={`projects-filter__chip${activeTag === null ? " is-active" : ""}`}
@@ -372,7 +459,7 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
                 aria-pressed={activeTag === tag}
                 onClick={() => setActiveTag(tag)}
               >
-                {tag}
+                {showcase ? tagLabels[tag] ?? tag : tag}
               </button>
             ))}
           </div>
@@ -436,228 +523,232 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
         )}
       </section>
 
-      {activeProject ? (
-        <div
-          aria-modal="true"
-          className="project-modal"
-          role="dialog"
-          aria-labelledby="project-modal-title"
-        >
-          <button
-            aria-label={t.projects.modal.closeDetails}
-            className="project-modal__backdrop"
-            onClick={() => setActiveProject(null)}
-            type="button"
-          />
-          <article className="project-modal__panel">
-            <button
-              className="project-modal__close"
-              onClick={() => setActiveProject(null)}
-              type="button"
-              aria-label={t.projects.modal.close}
-            >
-              ×
-            </button>
+      {activeProject && (showcase ? (
+        <ShowcaseDialog className="project-modal" labelledBy="project-modal-title" dialogRef={detailsDialog} onDismiss={closeProject}>
+          {detailsContent}
+        </ShowcaseDialog>
+      ) : (
+        <div className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+          {detailsContent}
+        </div>
+      ))}
+      {lightboxContent && (showcase ? (
+        <ShowcaseDialog className="lightbox" label={copy.enlargedImage} dialogRef={lightboxDialog} onDismiss={closeLightbox}>
+          {lightboxContent}
+        </ShowcaseDialog>
+      ) : (
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={copy.enlargedImage}>
+          {lightboxContent}
+        </div>
+      ))}
+    </>
+  );
 
-            {showcase ? (
-              <section className="project-modal__visual" aria-label={t.projects.modal.galleryLabel}>
-                {availableTabs.length > 1 ? (
-                  <div className="modal-device-tabs" role="tablist" aria-label="Dispositivo">
-                    {availableTabs.map((tab) => (
-                      <button
-                        key={tab}
-                        className={`modal-device-tab${deviceTab === tab ? " is-active" : ""}`}
-                        onClick={() => setDeviceTab(tab)}
-                        type="button"
-                        role="tab"
-                        aria-selected={deviceTab === tab}
-                      >
-                        {tabLabel(tab)}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-
-                {showcaseImages[0] ? (
-                  <figure
-                    className="project-modal__hero-image"
-                    onClick={() => setLightboxIdx(0)}
-                    onKeyDown={(event) => event.key === "Enter" && setLightboxIdx(0)}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={showcaseImages[0].alt || showcaseImages[0].label}
+  function renderProjectDetails(activeProject: Project) {
+    return (
+      <>
+        {showcase ? (
+          <section className="project-modal__visual" aria-label={t.projects.modal.galleryLabel}>
+            {availableTabs.length > 1 ? (
+              <div className="modal-device-tabs" role="group" aria-label={copy.device}>
+                {availableTabs.map((tab) => (
+                  <button
+                    key={tab}
+                    className={`modal-device-tab${deviceTab === tab ? " is-active" : ""}`}
+                    onClick={() => setDeviceTab(tab)}
+                    type="button"
+                    aria-pressed={deviceTab === tab}
                   >
-                    <img src={showcaseImages[0].src} alt={showcaseImages[0].alt} />
-                    <figcaption>
-                      <span>{showcaseImages[0].label || t.projects.modal.galleryLabel}</span>
-                      <span aria-hidden="true">↗</span>
-                    </figcaption>
-                  </figure>
-                ) : null}
-              </section>
-            ) : activeProjectVideos.length ? (
-              <div
-                className="project-modal__videos"
-                aria-label={t.projects.modal.videosLabel}
-              >
-                {activeProjectVideos.map((video, index) => (
-                  <figure className="project-modal__video" key={`${video.src}-${index}`}>
-                    <video controls preload="metadata" poster={video.poster} aria-label={video.label}>
-                      <source src={video.src} />
-                      Seu navegador não suporta vídeo HTML5.
-                    </video>
-                    <figcaption>{video.label || `Video demo ${index + 1}`}</figcaption>
-                  </figure>
+                    {tabLabel(tab)}
+                  </button>
                 ))}
               </div>
-            ) : (
-              <div className="project-modal__video">
-                <img src={activeProject.mainImage.src} alt={activeProject.mainImage.alt} />
-              </div>
-            )}
+            ) : null}
 
-            <div className="project-modal__content">
-              <div>
-                <p className="eyebrow">{activeProject.category}</p>
-                <h2 id="project-modal-title">{activeProject.title}</h2>
-                <p>{activeProject.summary}</p>
-              </div>
-              <div className="project-modal__meta">
-                <div className="project-modal__status">{activeProject.status}</div>
-                {activeProject.link && (
-                  <a
-                    className="project-modal__live-btn"
-                    href={activeProject.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Ver projeto ao vivo <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-              </div>
-            </div>
+            {showcaseImages[0] ? (
+              <button type="button" className="project-modal__hero-image" onClick={() => setLightboxIdx(0)}>
+                <img src={showcaseImages[0].src} alt="" />
+                <span className="project-modal__hero-caption">
+                  {vitrineScreenshotLabel(lang, showcaseImages[0].label, 0, deviceTab)}
+                  <span aria-hidden="true">↗</span>
+                </span>
+              </button>
+            ) : null}
+          </section>
+        ) : activeProjectVideos.length ? (
+          <div
+            className="project-modal__videos"
+            aria-label={t.projects.modal.videosLabel}
+          >
+            {activeProjectVideos.map((video, index) => (
+              <figure className="project-modal__video" key={`${video.src}-${index}`}>
+                <video controls preload="metadata" poster={video.poster} aria-label={video.label}>
+                  <source src={video.src} />
+                  Seu navegador não suporta vídeo HTML5.
+                </video>
+                <figcaption>{video.label || `Video demo ${index + 1}`}</figcaption>
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <div className="project-modal__video">
+            <img src={activeProject.mainImage.src} alt={activeProject.mainImage.alt} />
+          </div>
+        )}
 
-            <div className="project-modal__details">
-              <section>
-                <h3>{t.projects.modal.workDone}</h3>
-                <ul className="project-modal__work">
-                  {activeProject.workDone.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </section>
-
-              <section>
-                <h3>{t.projects.modal.technologies}</h3>
-                <ul className="project-modal__tags">
-                  {activeProject.stack.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </section>
-            </div>
-
-            {showcase && showcaseImages.length <= 1 ? null : (
-            <section className={`project-modal__gallery${showcase ? " project-modal__gallery--showcase" : ""}`} aria-label={t.projects.modal.galleryLabel}>
-              {!showcase && availableTabs.length > 1 && (
-                <div className="modal-device-tabs" role="tablist" aria-label="Dispositivo">
-                  {availableTabs.map((tab) => (
-                    <button
-                      key={tab}
-                      className={`modal-device-tab${deviceTab === tab ? " is-active" : ""}`}
-                      onClick={() => setDeviceTab(tab)}
-                      type="button"
-                      role="tab"
-                      aria-selected={deviceTab === tab}
-                    >
-                      {tabLabel(tab)}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {(showcase ? showcaseImages.length > 1 : galleryImages.length > 0) ? (
-                <div className="gallery-grid">
-                  {(showcase ? showcaseImages.slice(1) : galleryImages).map((image, idx) => {
-                    const lightboxIndex = showcase ? idx + 1 : idx;
-                    return (
-                    <figure
-                      key={`${image.src}-${idx}`}
-                      className="gallery-grid__item"
-                      onClick={() => setLightboxIdx(lightboxIndex)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => e.key === "Enter" && setLightboxIdx(lightboxIndex)}
-                      aria-label={image.alt || image.label}
-                    >
-                      <img src={image.src} alt={image.alt} loading="lazy" />
-                      {image.label && <figcaption>{image.label}</figcaption>}
-                    </figure>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="modal-gallery-empty">{t.projects.modal.emptyGallery}</p>
-              )}
-
-              {!showcase && deviceVideos.length > 0 && (
-                <div className="project-modal__device-videos">
-                  {deviceVideos.map((video, index) => (
-                    <figure key={`${video.src}-${index}`}>
-                      <video controls preload="metadata" poster={video.poster}>
-                        <source src={video.src} />
-                      </video>
-                      <figcaption>{video.label}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              )}
-            </section>
-            )}
-          </article>
-        </div>
-      ) : null}
-
-      {lightboxIdx !== null && activeProject && lightboxImages[lightboxIdx] && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
-          <button className="lightbox__backdrop" onClick={() => setLightboxIdx(null)} type="button" aria-label="Fechar" />
-          <div className="lightbox__inner">
-            <button className="lightbox__close" onClick={() => setLightboxIdx(null)} type="button" aria-label="Fechar">
-              ×
-            </button>
-            <img
-              className="lightbox__img"
-              src={lightboxImages[lightboxIdx].src}
-              alt={lightboxImages[lightboxIdx].alt}
-            />
-            {lightboxImages[lightboxIdx].label && (
-              <p className="lightbox__caption">{lightboxImages[lightboxIdx].label}</p>
-            )}
-            {lightboxImages.length > 1 && (
-              <>
-                <button
-                  className="lightbox__nav lightbox__nav--prev"
-                  type="button"
-                  onClick={() => setLightboxIdx((i) => (i !== null ? Math.max(i - 1, 0) : i))}
-                  disabled={lightboxIdx === 0}
-                  aria-label="Anterior"
-                >
-                  ‹
-                </button>
-                <button
-                  className="lightbox__nav lightbox__nav--next"
-                  type="button"
-                  onClick={() => setLightboxIdx((i) => (i !== null ? Math.min(i + 1, lightboxImages.length - 1) : i))}
-                  disabled={lightboxIdx === lightboxImages.length - 1}
-                  aria-label="Próximo"
-                >
-                  ›
-                </button>
-              </>
+        <div className="project-modal__content">
+          <div>
+            <p className="eyebrow">{activeProject.category}</p>
+            <h2 id="project-modal-title">{activeProject.title}</h2>
+            <p>{activeProject.summary}</p>
+          </div>
+          <div className="project-modal__meta">
+            <div className="project-modal__status">{activeProject.status}</div>
+            {activeProject.link && (
+              <a
+                className="project-modal__live-btn"
+                href={activeProject.link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.projects.viewLive} <span aria-hidden="true">↗</span>
+              </a>
             )}
           </div>
         </div>
-      )}
-    </>
-  );
+
+        <div className="project-modal__details">
+          <section>
+            <h3>{t.projects.modal.workDone}</h3>
+            <ul className="project-modal__work">
+              {activeProject.workDone.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h3>{t.projects.modal.technologies}</h3>
+            <ul className="project-modal__tags">
+              {activeProject.stack.map((item) => (
+                <li key={item}>{showcase ? vitrineTechnologyLabel(lang, item) : item}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        {showcase && showcaseImages.length <= 1 ? null : (
+        <section className={`project-modal__gallery${showcase ? " project-modal__gallery--showcase" : ""}`} aria-label={t.projects.modal.galleryLabel}>
+          {!showcase && availableTabs.length > 1 && (
+            <div className="modal-device-tabs" role="tablist" aria-label={copy.device}>
+              {availableTabs.map((tab) => (
+                <button
+                  key={tab}
+                  className={`modal-device-tab${deviceTab === tab ? " is-active" : ""}`}
+                  onClick={() => setDeviceTab(tab)}
+                  type="button"
+                  role="tab"
+                  aria-selected={deviceTab === tab}
+                >
+                  {tabLabel(tab)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {(showcase ? showcaseImages.length > 1 : galleryImages.length > 0) ? (
+            <div className="gallery-grid">
+              {(showcase ? showcaseImages.slice(1) : galleryImages).map((image, idx) => {
+                const lightboxIndex = showcase ? idx + 1 : idx;
+                if (showcase) {
+                  return (
+                    <button key={`${image.src}-${idx}`} className="gallery-grid__item" onClick={() => setLightboxIdx(lightboxIndex)} type="button">
+                      <img src={image.src} alt="" loading="lazy" />
+                      <span>{vitrineScreenshotLabel(lang, image.label, lightboxIndex, deviceTab)}</span>
+                    </button>
+                  );
+                }
+                return (
+                <figure
+                  key={`${image.src}-${idx}`}
+                  className="gallery-grid__item"
+                  onClick={() => setLightboxIdx(lightboxIndex)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => e.key === "Enter" && setLightboxIdx(lightboxIndex)}
+                  aria-label={image.alt || image.label}
+                >
+                  <img src={image.src} alt={image.alt} loading="lazy" />
+                  {image.label && <figcaption>{image.label}</figcaption>}
+                </figure>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="modal-gallery-empty">{t.projects.modal.emptyGallery}</p>
+          )}
+
+          {!showcase && deviceVideos.length > 0 && (
+            <div className="project-modal__device-videos">
+              {deviceVideos.map((video, index) => (
+                <figure key={`${video.src}-${index}`}>
+                  <video controls preload="metadata" poster={video.poster}>
+                    <source src={video.src} />
+                  </video>
+                  <figcaption>{video.label}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </section>
+        )}
+      </>
+    );
+  }
+
+  function renderLightbox() {
+    if (lightboxIdx === null || !lightboxImage || !activeProject) return null;
+    const caption = showcase
+      ? vitrineScreenshotLabel(lang, lightboxImage.label, lightboxIdx, deviceTab)
+      : lightboxImage.label;
+
+    return (
+      <>
+        <button className="lightbox__backdrop" onClick={closeLightbox} type="button" aria-label={t.projects.modal.close} tabIndex={showcase ? -1 : undefined} />
+        <div className="lightbox__inner">
+          <button className="lightbox__close" onClick={closeLightbox} type="button" data-dialog-initial-focus={showcase ? true : undefined} aria-label={t.projects.modal.close}>
+            ×
+          </button>
+          <img
+            className="lightbox__img"
+            src={lightboxImage.src}
+            alt={showcase ? `${activeProject.title} — ${caption}` : lightboxImage.alt}
+          />
+          {caption && <p className="lightbox__caption">{caption}</p>}
+          {lightboxImages.length > 1 && (
+            <>
+              <button
+                className="lightbox__nav lightbox__nav--prev"
+                type="button"
+                onClick={() => setLightboxIdx((i) => (i !== null ? Math.max(i - 1, 0) : i))}
+                disabled={lightboxIdx === 0}
+                aria-label={copy.previousImage}
+              >
+                ‹
+              </button>
+              <button
+                className="lightbox__nav lightbox__nav--next"
+                type="button"
+                onClick={() => setLightboxIdx((i) => (i !== null ? Math.min(i + 1, lightboxImages.length - 1) : i))}
+                disabled={lightboxIdx === lightboxImages.length - 1}
+                aria-label={copy.nextImage}
+              >
+                ›
+              </button>
+            </>
+          )}
+        </div>
+      </>
+    );
+  }
 }

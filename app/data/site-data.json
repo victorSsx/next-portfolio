@@ -1100,7 +1100,7 @@
   "projects": [
     {
       "id": "a-mais-radiologia",
-      "title": "Landing Page A Mais Radiologia",
+      "title": "A Mais Radiologia — Landing page",
       "category": "Landing Page / Saúde / Radiologia Odontológica / Geração de Leads",
       "status": "Demonstração",
       "stack": [
@@ -1178,7 +1178,7 @@
       ],
       "i18n": {
         "en": {
-          "title": "A Mais Radiologia Landing Page",
+          "title": "A Mais Radiologia — Landing page",
           "category": "Landing Page / Health / Dental Radiology / Lead Generation",
           "summary": "Modern and responsive landing page for a dental radiology clinic, created with a focus on lead capture and requesting exam quotes.",
           "status": "Demo",
@@ -1195,7 +1195,7 @@
           ]
         },
         "es": {
-          "title": "Landing Page A Mais Radiologia",
+          "title": "A Mais Radiologia — Página de aterrizaje",
           "category": "Landing Page / Salud / Radiología Dental / Generación de Leads",
           "summary": "Landing page moderna y responsiva para una clínica de radiología dental, creada con enfoque en la captación de leads y solicitud de presupuesto para exámenes.",
           "status": "Demostración",
@@ -1215,7 +1215,7 @@
     },
     {
       "id": "projeto-mplqmvz4",
-      "title": "FisioVida Landing Page",
+      "title": "FisioVida — Landing page",
       "category": "Site institucional / Landing page / Saúde e fisioterapia",
       "status": "Demonstração",
       "stack": [
@@ -1297,7 +1297,7 @@
       ],
       "i18n": {
         "en": {
-          "title": "FisioVida Landing Page",
+          "title": "FisioVida — Landing page",
           "category": "Institutional Website / Landing page / Health and physiotherapy",
           "summary": "Responsive landing page for a physiotherapy clinic, featuring service presentation, benefits, testimonials, WhatsApp call-to-action, and contact form.",
           "status": "Demo",
@@ -1313,7 +1313,7 @@
           ]
         },
         "es": {
-          "title": "FisioVida Landing Page",
+          "title": "FisioVida — Página de aterrizaje",
           "category": "Sitio institucional / Landing page / Salud y fisioterapia",
           "summary": "Landing page responsiva para clínica de fisioterapia, con presentación de servicios, beneficios, testimonios, llamada a WhatsApp y formulario de contacto.",
           "status": "Demostración",
@@ -1351,7 +1351,7 @@
         "UpdraftPlus",
         "Hostinger"
       ],
-      "summary": "Site institucional multilíngue para atleta profissional de Jiu-Jitsu\n apresentando trajetória\nconquistas\nprogramas\nlocais de treino\npatrocinadores\ncanais de contato.",
+      "summary": "Site institucional multilíngue de um atleta profissional de jiu-jítsu. Apresenta trajetória, conquistas, programas, locais de treino, patrocinadores e canais de contato.",
       "workDone": [
         "Criação e personalização do site em WordPress, estruturação das páginas principais, configuração de SEO, layout responsivo, conteúdo multilíngue, tipos de conteúdo personalizados para eventos/conquistas/localizações/patrocinadores e otimizações básicas de segurança e acompanhamento."
       ],
@@ -1409,7 +1409,7 @@
         "es": {
           "title": "Pedro Alexandre BJJ",
           "category": "Sitio institucional / Portafolio deportivo",
-          "summary": "Sitio institucional multilingüe para atleta profesional de Jiu-Jitsu\n presentando trayectoria\nlogros\nprogramas\nlugares de entrenamiento\npatrocinadores\ncanales de contacto.",
+          "summary": "Sitio institucional multilingüe de un atleta profesional de jiu-jitsu, con su trayectoria, logros, programas, lugares de entrenamiento, patrocinadores y canales de contacto.",
           "status": "Publicado",
           "workDone": [
             "Creación y personalización del sitio en WordPress, estructuración de las páginas principales, configuración de SEO, diseño responsivo, contenido multilingüe, tipos de contenido personalizados para eventos/logros/ubicaciones/patrocinadores y optimizaciones básicas de seguridad y seguimiento."
@@ -1419,7 +1419,7 @@
     },
     {
       "id": "projeto-mps409br",
-      "title": "TechVibe — Loja de Tecnologia (E-commerce Dark Premium)",
+      "title": "TechVibe — Loja virtual de tecnologia",
       "category": "E-commerce / Loja Virtual (WordPress + WooCommerce)",
       "status": "Concluído",
       "stack": [
@@ -1431,7 +1431,7 @@
         "JavaScript vanilla (IntersectionObserver, canvas de partículas, filtros client-side, steppers de quantidade, validação de formulário)",
         "MySQL"
       ],
-      "summary": "Loja virtual de tecnologia com identidade visual dark premium\nconstruída em WordPress + WooCommerce com tema-filho totalmente customizado \nResponsivo",
+      "summary": "Loja de tecnologia com visual escuro, criada em WordPress e WooCommerce, com tema-filho personalizado e layout responsivo.",
       "workDone": [
         "Design system dark premium num tema-filho do Astra (tokens de cor, tipografia Inter, sombras, gradientes azul→teal)",
         "Home customizada: hero com canvas de partículas + cards de produto flutuantes (glassmorphism), contadores animados, grade de categorias, produtos em destaque, banner promocional e newsletter",
@@ -1527,7 +1527,7 @@
       ],
       "i18n": {
         "en": {
-          "title": "TechVibe — Technology Store (Premium Dark E-commerce)",
+          "title": "TechVibe — Online technology store",
           "category": "E-commerce / Online Store (WordPress + WooCommerce)",
           "summary": "Technology e-commerce store with a premium dark visual identity, built on WordPress + WooCommerce with a fully customized child theme. Responsive.",
           "status": "Completed",
@@ -1545,9 +1545,9 @@
           ]
         },
         "es": {
-          "title": "TechVibe — Tienda de Tecnología (E-commerce Dark Premium)",
+          "title": "TechVibe — Tienda de tecnología en línea",
           "category": "E-commerce / Tienda Virtual (WordPress + WooCommerce)",
-          "summary": "Tienda virtual de tecnología con identidad visual dark premium\nconstruida en WordPress + WooCommerce con tema-hijo totalmente personalizado \nResponsivo",
+          "summary": "Tienda de tecnología con estética oscura, creada en WordPress y WooCommerce con un tema hijo personalizado y diseño adaptable.",
           "status": "Completado",
           "workDone": [
             "Design system dark premium en un tema-hijo de Astra (tokens de color, tipografía Inter, sombras, gradientes azul→teal)",
@@ -1566,7 +1566,7 @@
     },
     {
       "id": "projeto-mpt48ust",
-      "title": "Minhas Finanças — Rastreador de Despesas Pessoais",
+      "title": "Minhas Finanças — Controle de despesas pessoais",
       "category": "Aplicação Web · Front-end · Finanças (Fintech)",
       "status": "No ar",
       "stack": [
@@ -1580,7 +1580,7 @@
         "Intl (pt-BR/BRL)",
         "Vercel"
       ],
-      "summary": "App de finanças pessoais (pt-BR) para registrar receitas e despesas\n controlar orçamentos por categoria e planejar metas de compra com projeção de rendimento e simulação de parcelamento\n Funciona 100% no navegador\n sem backend",
+      "summary": "Aplicação de finanças pessoais em português para registrar receitas e despesas, controlar orçamentos por categoria e planejar compras com projeção de rendimento e simulação de parcelamento. Funciona no navegador, sem backend.",
       "workDone": [
         "- Receitas/despesas com categorização, busca e filtros",
         "- Resumos mensais com gráficos (rosca, barras, projeção, comparação)",
@@ -1659,7 +1659,7 @@
       ],
       "i18n": {
         "en": {
-          "title": "My Finances — Personal Expense Tracker",
+          "title": "Minhas Finanças — Personal expense tracker",
           "category": "Web Application · Front-end · Finance (Fintech)",
           "summary": "Personal finance app (pt-BR) to record income and expenses, control budgets by category, and plan purchase goals with income projection and installment simulation. Works 100% in the browser, no backend.",
           "status": "Live",
@@ -1674,9 +1674,9 @@
           ]
         },
         "es": {
-          "title": "Mis Finanzas — Rastreador de Gastos Personales",
+          "title": "Minhas Finanças — Control de gastos personales",
           "category": "Aplicación Web · Front-end · Finanzas (Fintech)",
-          "summary": "App de finanzas personales (es-ES) para registrar ingresos y gastos\n controlar presupuestos por categoría y planificar metas de compra con proyección de rendimiento y simulación de cuotas\n Funciona 100% en el navegador\n sin backend",
+          "summary": "Aplicación de finanzas personales en portugués (pt-BR) para registrar ingresos y gastos, controlar presupuestos por categoría y planificar compras con proyecciones de rendimiento y simulación de cuotas. Funciona en el navegador, sin backend.",
           "status": "En línea",
           "workDone": [
             "- Ingresos/gastos con categorización, búsqueda y filtros",
@@ -1692,7 +1692,7 @@
     },
     {
       "id": "projeto-blog-salient",
-      "title": "Blog Profissional com Captação de Leads",
+      "title": "Blog profissional com captação de leads",
       "category": "WordPress / Tema Salient / Blog e Automação de Leads",
       "status": "Concluído",
       "stack": [
@@ -1704,7 +1704,7 @@
         "leadlovers (automação de marketing)",
         "Webhook / Integração de dados"
       ],
-      "summary": "Reconstrução do blog de um site WordPress no tema Salient: layout de duas colunas com sidebar fixa de autor e newsletter\nformulário de captação ao final dos posts integrado ao leadlovers — tudo sem tocar no restante do site.",
+      "summary": "Reconstrução de um blog WordPress com o tema Salient. O layout em duas colunas tem barra lateral fixa de autor e newsletter, além de um formulário integrado ao leadlovers ao final dos posts. O restante do site foi preservado.",
       "workDone": [
         "Limpeza de resíduos de edições antigas em Elementor e restauração do template nativo do tema Salient",
         "Layout de duas colunas no blog e nos posts: 70% para o conteúdo e 30% para a sidebar",
@@ -1735,7 +1735,7 @@
       ],
       "i18n": {
         "en": {
-          "title": "Professional Blog with Lead Capture",
+          "title": "Professional blog with lead capture",
           "category": "WordPress / Salient Theme / Blog and Lead Automation",
           "summary": "Reconstruction of a WordPress site's blog using the Salient theme: two-column layout with a sticky author sidebar and newsletter, lead capture form at the end of posts integrated with leadlovers — all without touching the rest of the site.",
           "status": "Completed",
@@ -1749,9 +1749,9 @@
           ]
         },
         "es": {
-          "title": "Blog Profesional con Captación de Leads",
+          "title": "Blog profesional con captación de leads",
           "category": "WordPress / Tema Salient / Blog y Automatización de Leads",
-          "summary": "Reconstrucción del blog de un sitio WordPress en el tema Salient: diseño de dos columnas con sidebar fija de autor y newsletter\nformulario de captación al final de los posts integrado a leadlovers — todo sin tocar el resto del sitio.",
+          "summary": "Rediseño del blog de un sitio WordPress con el tema Salient. Incluye dos columnas, una barra lateral fija con autor y boletín y un formulario integrado con leadlovers al final de los artículos. El resto del sitio se mantuvo intacto.",
           "status": "Completado",
           "workDone": [
             "Limpieza de residuos de ediciones antiguas en Elementor y restauración de la plantilla nativa del tema Salient",
@@ -1766,7 +1766,7 @@
     },
     {
       "id": "projeto-mpx8pccm",
-      "title": "Encanto de Laço — Loja Virtual de Laços Infantis",
+      "title": "Encanto de Laço — Loja virtual de laços infantis",
       "category": "E-commerce / Loja Virtual (WordPress + WooCommerce)",
       "status": "Concluído (demonstração)",
       "stack": [
@@ -1781,7 +1781,7 @@
         "Mercado Pago",
         "Figma-free (design system próprio)"
       ],
-      "summary": "Loja virtual completa para a marca Encanto de Laço, especializada em laços infantis artesanais.\n Do protótipo navegável ao tema WooCommerce sob medida, com identidade delicada (rosa, bege e tons pastel), catálogo com variações, frete e meios de pagamento brasileiros — responsiva e otimizada para conversão.",
+      "summary": "Loja de laços infantis artesanais. Do protótipo ao tema WooCommerce sob medida, inclui catálogo com variações, frete e meios de pagamento brasileiros, com visual em rosa, bege e tons pastel. A loja é responsiva e otimizada para conversão.",
       "workDone": [
         "Protótipo de alta fidelidade e responsivo das telas principais (Home, Loja, Produto, Carrinho e Checkout) em HTML/CSS/JS",
         "Design system próprio: paleta rosa/bege/pastel, tipografia Playfair Display + Quicksand + Dancing Script e um laço SVG autoral como elemento de marca",
@@ -1891,7 +1891,7 @@
       ],
       "i18n": {
         "en": {
-          "title": "Encanto de Laço — Online Store for Children's Bows",
+          "title": "Encanto de Laço — Online store for children’s bows",
           "category": "E-commerce / Online Store (WordPress + WooCommerce)",
           "summary": "Complete online store for the Encanto de Laço brand, specializing in handmade children's bows. From navigable prototype to custom WooCommerce theme, with a delicate identity (pink, beige, and pastel tones), catalog with variations, Brazilian shipping and payment methods — responsive and optimized for conversion.",
           "status": "Completed (demo)",
@@ -1908,9 +1908,9 @@
           ]
         },
         "es": {
-          "title": "Encanto de Lazo — Tienda Virtual de Lazos Infantiles",
+          "title": "Encanto de Laço — Tienda en línea de lazos infantiles",
           "category": "E-commerce / Tienda Virtual (WordPress + WooCommerce)",
-          "summary": "Tienda virtual completa para la marca Encanto de Lazo, especializada en lazos infantiles artesanales.\n Desde el prototipo navegable hasta el tema WooCommerce a medida, con identidad delicada (rosa, beige y tonos pastel), catálogo con variaciones, envío y medios de pago brasileños — responsiva y optimizada para conversión.",
+          "summary": "Tienda adaptable de lazos infantiles artesanales de Encanto de Laço. Del prototipo navegable al tema WooCommerce a medida, con catálogo de variantes, envíos y pagos en Brasil, e identidad visual en rosa, beige y tonos pastel. Optimizada para la conversión.",
           "status": "Completado (demostración)",
           "workDone": [
             "Prototipo de alta fidelidad y responsivo de las pantallas principales (Home, Tienda, Producto, Carrito y Checkout) en HTML/CSS/JS",
@@ -1928,7 +1928,7 @@
     },
     {
       "id": "projeto-mq65oipv",
-      "title": "Juntos, Pod+ — Portal de Conteúdo para Podcast",
+      "title": "Juntos, Pod+ — Portal de conteúdo para podcast",
       "category": "Desenvolvimento Web · Portal de conteúdo e mídia (WordPress) · UX/UI · SEO",
       "status": "Protótipo funcional concluído e publicado",
       "stack": [
@@ -1946,7 +1946,7 @@
         "Export estático + deploy no Vercel/Netlify",
         "Google Fonts (Sora/Inter)"
       ],
-      "summary": "Portal de conteúdo premium para o podcast \"Juntos, Pod+\"\n centralizando episódios, artigos e entrevistas sobre seguros e proteção veicular\n Visual corporativo (azul-escuro, branco e dourado) focado em credibilidade\n SEO estruturado\nbusca global e arquitetura preparada para monetização\n Entregue como protótipo navegável e publicado em URL pública.",
+      "summary": "Portal do podcast Juntos, Pod+, com episódios, artigos e entrevistas sobre seguros e proteção veicular. Tem identidade em azul-escuro, branco e dourado, SEO estruturado, busca global e arquitetura preparada para monetização. O protótipo navegável foi publicado em um endereço público.",
       "workDone": [
         "Arquitetura de conteúdo: Custom Post Types de Episódios (vídeo YouTube, resumo, tags, relacionados) e Entrevistas (player de áudio, biografia, conteúdo complementar) + Blog (categorias, tags, autor, relacionados) e taxonomia de Temporadas.",
         "Home completa: hero do episódio mais recente, seções de Últimos Episódios / Artigos / Entrevistas, área de patrocinadores, newsletter, CTAs de WhatsApp e footer institucional.",
@@ -2059,40 +2059,43 @@
       "link": "https://juntos-pod.vercel.app/",
       "i18n": {
         "en": {
-          "title": "Juntos, Pod+ — Podcast Content Portal",
-          "category": "Web Development · Content and Media Portal (WordPress) · UX/UI · SEO",
-          "summary": "Premium content portal for the \"Juntos, Pod+\" podcast, centralizing episodes, articles, and interviews about insurance and vehicle protection. Corporate visual (dark blue, white, and gold) focused on credibility, structured SEO, global search, and architecture prepared for monetization. Delivered as a navigable prototype and published on a public URL.",
-          "status": "Functional prototype completed and published",
+          "title": "Juntos, Pod+ — Podcast content portal",
+          "category": "Web development · WordPress content portal · UX/UI · SEO",
+          "summary": "A portal for the Juntos, Pod+ podcast with episodes, articles and interviews on insurance and vehicle protection. It features a navy, white and gold visual identity, structured SEO, global search and an architecture ready for monetization. The browsable prototype was published at a public URL.",
+          "status": "Functional prototype, completed and published",
           "workDone": [
-            "Content architecture: Custom Post Types for Episodes (YouTube video, summary, tags, related) and Interviews (audio player, biography, complementary content) + Blog (categories, tags, author, related) and Seasons taxonomy.",
-            "Complete homepage: hero of the latest episode, sections for Latest Episodes / Articles / Interviews, sponsors area, newsletter, WhatsApp CTAs, and institutional footer.",
-            "Premium custom theme: dark blue + gold design system, fully responsive (desktop/tablet/mobile), with Single Templates for episodes, articles, and interviews — and compatible with Elementor (Theme Builder).",
-            "Unified global search (articles + episodes + interviews) and SEO: friendly URLs, breadcrumbs, and Schema.org (VideoObject, PodcastEpisode, Article, BreadcrumbList), ready for Rank Math.",
-            "Demonstrative content: 6 fictional episodes, 6 articles, and 3 interviews, with images.",
-            "Publication: static export of the site and deploy to a public URL (static host), with client-side search (JSON index + JS) and dynamic sharing links.",
-            "Presentation material: \"above the fold\" screenshots and walkthrough videos for portfolio."
+            "Custom post types for episodes (YouTube videos, summaries, tags and related content) and interviews (audio player, biography and related content), plus a categorized blog and a seasons taxonomy.",
+            "Homepage with the latest episode, recent episodes, articles and interviews, sponsors, a newsletter, WhatsApp calls to action and a site footer.",
+            "Custom navy and gold theme with responsive layouts and individual templates for episodes, articles and interviews, compatible with Elementor Theme Builder.",
+            "Unified search for articles, episodes and interviews, plus friendly URLs, breadcrumbs and Schema.org markup (VideoObject, PodcastEpisode and Article), ready for Rank Math.",
+            "Demo content with six fictional episodes, six articles and three interviews, with images.",
+            "Static export and public deployment, with client-side search backed by a JSON index and dynamic share links.",
+            "Portfolio assets including above-the-fold screenshots and walkthrough videos."
           ]
         },
         "es": {
-          "title": "Juntos, Pod+ — Portal de Contenido para Podcast",
-          "category": "Desarrollo Web · Portal de contenido y medios (WordPress) · UX/UI · SEO",
-          "summary": "Portal de contenido premium para el podcast \"Juntos, Pod+\"\n centralizando episodios, artículos y entrevistas sobre seguros y protección vehicular\n Visual corporativo (azul oscuro, blanco y dorado) enfocado en credibilidad\n SEO estructurado\nbúsqueda global y arquitectura preparada para monetización\n Entregado como prototipo navegable y publicado en URL pública.",
-          "status": "Prototipo funcional completado y publicado",
+          "title": "Juntos, Pod+ — Portal de contenidos para un pódcast",
+          "category": "Desarrollo web · Portal de contenidos en WordPress · UX/UI · SEO",
+          "summary": "Portal del pódcast Juntos, Pod+, que reúne episodios, artículos y entrevistas sobre seguros y protección vehicular. Cuenta con una identidad en azul oscuro, blanco y dorado, SEO estructurado, búsqueda global y una arquitectura preparada para monetización. El prototipo navegable se publicó en una URL pública.",
+          "status": "Prototipo funcional finalizado y publicado",
           "workDone": [
-            "Arquitectura de contenido: Custom Post Types de Episodios (video YouTube, resumen, tags, relacionados) y Entrevistas (reproductor de audio, biografía, contenido complementario) + Blog (categorías, tags, autor, relacionados) y taxonomía de Temporadas.",
-            "Home completa: hero del episodio más reciente, secciones de Últimos Episodios / Artículos / Entrevistas, área de patrocinadores, newsletter, CTAs de WhatsApp y footer institucional.",
-            "Tema propio premium: design system en azul oscuro + dorado, totalmente responsivo (escritorio/tablet/móvil), con Single Templates para episodios, artículos y entrevistas — y compatible con Elementor (Theme Builder).",
-            "Búsqueda global unificada (artículos + episodios + entrevistas) y SEO: URLs amigables, breadcrumbs y Schema.org (VideoObject, PodcastEpisode, Article, BreadcrumbList), listo para Rank Math.",
-            "Contenido demostrativo: 6 episodios, 6 artículos y 3 entrevistas ficticios, con imágenes.",
-            "Publicación: export estático del sitio y deploy en URL pública (host estático), con búsqueda client-side (índice JSON + JS) y enlaces de compartición dinámicos.",
-            "Material de presentación: capturas de pantalla \"above the fold\" y videos de walkthrough para portafolio."
+            "Tipos de contenido personalizados para episodios (vídeos de YouTube, resúmenes, etiquetas y contenidos relacionados) y entrevistas (reproductor de audio, biografía y contenido complementario), más un blog y una taxonomía de temporadas.",
+            "Inicio con el último episodio, episodios, artículos y entrevistas recientes, patrocinadores, boletín, llamadas a la acción por WhatsApp y pie de página.",
+            "Tema propio con sistema de diseño en azul oscuro y dorado, diseño adaptable y plantillas para episodios, artículos y entrevistas, compatible con Elementor Theme Builder.",
+            "Búsqueda global de artículos, episodios y entrevistas, más URL amigables, rutas de navegación y marcado Schema.org (VideoObject, PodcastEpisode y Article), listo para Rank Math.",
+            "Contenido de demostración con seis episodios, seis artículos y tres entrevistas ficticias, con imágenes.",
+            "Exportación estática y publicación en una URL pública, con búsqueda en el navegador basada en un índice JSON y enlaces dinámicos para compartir.",
+            "Material para el portafolio con capturas de la primera pantalla y vídeos de recorrido."
           ]
         }
-      }
+      },
+      "tags": [
+        "Portais de conteúdo"
+      ]
     },
     {
       "id": "projeto-mq67d3cu",
-      "title": "BVL Livros — Portal Literário & Vitrine de E-books",
+      "title": "BVL Livros — Portal literário e vitrine de e-books",
       "category": "Desenvolvimento Web / WordPress — site de conteúdo (blog editorial) + vitrine de vendas",
       "status": "Protótipo funcional concluído (pré-lançamento — pronto para receber produtos e links reais)",
       "stack": [
@@ -2108,7 +2111,7 @@
         "Gumroad (checkout)",
         "Local (ambiente de desenvolvimento)"
       ],
-      "summary": "Portal literário em WordPress que reúne blog editorial e vitrine de e-books com checkout via Gumroad\n Construído como tema-filho do Astra, com identidade visual própria de livraria (verde-floresta, bordô e dourado) e uma experiência de leitura cuidada.",
+      "summary": "Portal literário em WordPress com blog editorial e vitrine de e-books com checkout via Gumroad. Construído como tema-filho do Astra, tem identidade própria em verde-floresta, bordô e dourado e recursos para facilitar a leitura.",
       "workDone": [
         "Tema-filho do Astra desenvolvido do zero: header e rodapé próprios, menu responsivo acessível, paleta e tipografia de marca.",
         "Home modular: hero, métricas, vitrine de livros (shortcode reutilizável integrado ao Gumroad), grade de posts recentes, categorias e faixa de contato.",
@@ -2263,36 +2266,39 @@
       "link": "https://stately-peony-ce7eb9.netlify.app/",
       "i18n": {
         "en": {
-          "title": "BVL Livros — Literary Portal & E-book Showcase",
-          "category": "Web Development / WordPress — content site (editorial blog) + sales showcase",
-          "summary": "Literary portal in WordPress that combines an editorial blog and an e-book showcase with checkout via Gumroad. Built as an Astra child theme, with its own bookstore visual identity (forest green, burgundy, and gold) and a carefully crafted reading experience.",
-          "status": "Functional prototype completed (pre-launch — ready to receive real products and links)",
+          "title": "BVL Livros — Literary portal and e-book showcase",
+          "category": "Web development · WordPress editorial blog and e-book showcase",
+          "summary": "A WordPress literary portal with an editorial blog, an e-book showcase and Gumroad checkout. Built as an Astra child theme, it uses a forest green, burgundy and gold palette and includes features to make articles easier to read.",
+          "status": "Functional prototype, ready for products and live links before launch",
           "workDone": [
-            "Astra child theme developed from scratch: custom header and footer, accessible responsive menu, brand palette and typography.",
-            "Modular homepage: hero, metrics, book showcase (reusable shortcode integrated with Gumroad), recent posts grid, categories, and contact strip.",
-            "Article reading experience: automatic index (TOC), reading time, progress bar, and navigation between articles.",
-            "6 pages (Home, Books, About, Blog, Contact, Privacy Policy) + contact form (WPForms).",
-            "SEO (Rank Math, Open Graph) and internationalization (i18n) prepared.",
-            "Performance optimization (LCP preload, scroll with requestAnimationFrame) and accessibility (WCAG AA contrast, visible focus, prefers-reduced-motion).",
-            "CSS refactoring with consolidation of duplicate rules (~2,580 → ~2,470 lines), validated by visual regression tests via pixel diff (0% undesired change)."
+            "Custom Astra child theme with its own header, footer, accessible responsive navigation, brand palette and typography.",
+            "Modular homepage with an introduction, metrics, a book showcase powered by a reusable Gumroad-integrated shortcode, recent posts, categories and contact.",
+            "Article reading tools including an automatic table of contents, reading time, progress bar and links between articles.",
+            "Six pages (Home, Books, About, Blog, Contact and Privacy Policy), plus a contact form built with WPForms.",
+            "Set up for SEO (Rank Math, Open Graph) and internationalization.",
+            "Performance and accessibility improvements including LCP resource preload, scroll handling via requestAnimationFrame, WCAG AA contrast, visible focus and reduced-motion support.",
+            "Duplicate CSS consolidated from roughly 2,580 to 2,470 lines and checked with pixel-diff visual regression tests (0% unintended change)."
           ]
         },
         "es": {
-          "title": "BVL Libros — Portal Literario & Vitrina de E-books",
-          "category": "Desarrollo Web / WordPress — sitio de contenido (blog editorial) + vitrina de ventas",
-          "summary": "Portal literario en WordPress que reúne blog editorial y vitrina de e-books con checkout vía Gumroad\n Construido como tema-hijo de Astra, con identidad visual propia de librería (verde bosque, burdeos y dorado) y una experiencia de lectura cuidada.",
-          "status": "Prototipo funcional completado (pre-lanzamiento — listo para recibir productos y enlaces reales)",
+          "title": "BVL Livros — Portal literario y catálogo de libros electrónicos",
+          "category": "Desarrollo web · Blog editorial y catálogo de libros electrónicos en WordPress",
+          "summary": "Portal literario en WordPress con un blog editorial, un catálogo de libros electrónicos y pago mediante Gumroad. Se creó como tema hijo de Astra, con una identidad en verde bosque, burdeos y dorado y herramientas para facilitar la lectura.",
+          "status": "Prototipo funcional listo para incorporar productos y enlaces reales antes del lanzamiento",
           "workDone": [
-            "Tema-hijo de Astra desarrollado desde cero: header y footer propios, menú responsivo accesible, paleta y tipografía de marca.",
-            "Home modular: hero, métricas, vitrina de libros (shortcode reutilizable integrado a Gumroad), cuadrícula de posts recientes, categorías y franja de contacto.",
-            "Experiencia de lectura de artículo: índice automático (TOC), tiempo de lectura, barra de progreso y navegación entre artículos.",
-            "6 páginas (Home, Libros, Sobre, Blog, Contacto, Política de Privacidad) + formulario de contacto (WPForms).",
-            "SEO (Rank Math, Open Graph) e internacionalización (i18n) preparados.",
-            "Optimización de rendimiento (preload del LCP, scroll con requestAnimationFrame) y accesibilidad (contraste WCAG AA, foco visible, prefers-reduced-motion).",
-            "Refactorización del CSS con consolidación de reglas duplicadas (~2.580 → ~2.470 líneas), validada por pruebas de regresión visual por diff de píxeles (0% de alteración indeseada)."
+            "Tema hijo de Astra con encabezado y pie propios, menú adaptable y accesible, paleta y tipografía de marca.",
+            "Inicio modular con presentación, métricas, catálogo con un shortcode reutilizable integrado con Gumroad, publicaciones recientes, categorías y contacto.",
+            "Experiencia de lectura con índice automático, tiempo estimado, barra de progreso y navegación entre artículos.",
+            "Seis páginas (Inicio, Libros, Acerca de, Blog, Contacto y Política de privacidad), más un formulario de contacto con WPForms.",
+            "Preparación para SEO (Rank Math, Open Graph) e internacionalización.",
+            "Mejoras de rendimiento y accesibilidad con precarga del recurso LCP, desplazamiento con requestAnimationFrame, contraste WCAG AA, foco visible y compatibilidad con movimiento reducido.",
+            "Consolidación de CSS duplicado de unas 2.580 a 2.470 líneas, verificada con pruebas de regresión visual por diferencias de píxeles (0 % de cambios no deseados)."
           ]
         }
-      }
+      },
+      "tags": [
+        "Portais de conteúdo"
+      ]
     },
     {
       "id": "projeto-mttm1n6j",

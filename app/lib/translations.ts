@@ -332,7 +332,7 @@ export const translations: Record<Language, Translations> = {
       lead: "Resultados reais de quem confiou no trabalho.",
       projectTag: "Projeto",
       reviewOffer: "Foi meu cliente? Deixe um depoimento e ganhe 10% de desconto no próximo projeto.",
-      workana: { label: "Avaliação máxima na Workana", reviewsSuffix: "clientes avaliaram com 5 estrelas", linkLabel: "Ver perfil na Workana" },
+      workana: { label: "Avaliação máxima na Workana", reviewsSuffix: "avaliações", linkLabel: "Ver perfil na Workana" },
       form: {
         submitBtn: "Deixar um depoimento",
         step1Title: "Quem é você?",
@@ -560,7 +560,7 @@ export const translations: Record<Language, Translations> = {
       lead: "Real results from those who trusted the work.",
       projectTag: "Project",
       reviewOffer: "Were you my client? Leave a testimonial and get 10% off your next project.",
-      workana: { label: "Top rating on Workana", reviewsSuffix: "clients rated 5 stars", linkLabel: "View Workana profile" },
+      workana: { label: "Top rating on Workana", reviewsSuffix: "reviews", linkLabel: "View Workana profile" },
       form: {
         submitBtn: "Leave a testimonial",
         step1Title: "Who are you?",
@@ -788,7 +788,7 @@ export const translations: Record<Language, Translations> = {
       lead: "Resultados reales de quienes confiaron en el trabajo.",
       projectTag: "Proyecto",
       reviewOffer: "¿Fuiste mi cliente? Deja un testimonio y obtén 10% de descuento en tu próximo proyecto.",
-      workana: { label: "Calificación máxima en Workana", reviewsSuffix: "clientes calificaron con 5 estrellas", linkLabel: "Ver perfil en Workana" },
+      workana: { label: "Calificación máxima en Workana", reviewsSuffix: "valoraciones", linkLabel: "Ver perfil en Workana" },
       form: {
         submitBtn: "Dejar un testimonio",
         step1Title: "¿Quién eres?",

@@ -4,11 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { siteData } from "../lib/site-data";
 import { useLanguage } from "../lib/LanguageContext";
 import type { Testimonial } from "../lib/site-data";
+import { formatWorkanaScore, workanaRating } from "../lib/workana-rating";
 
 const approvedTestimonials = (siteData.testimonials ?? []) as Testimonial[];
-
-// Real, verifiable Workana rating (selo estático na home — prova social, sem link pra Workana)
-const WORKANA_REVIEWS = 2;
 
 // Bandeira por código ISO do país (imagens — funcionam em qualquer sistema, inclusive Windows)
 const flagUrl = (code?: string) =>
@@ -98,7 +96,7 @@ const AUTO_ADVANCE_THRESHOLD = 3;
 // ── Section ──────────────────────────────────────────────────────────────────
 
 export function TestimonialsSection() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const f = t.testimonials.form;
 
   // ── Carousel state ──
@@ -210,12 +208,12 @@ export function TestimonialsSection() {
 
         {/* Verified Workana rating badge (estático — prova social, sem link) */}
         <div className="workana-badge workana-badge--static" data-animate>
-          <span className="workana-badge__score">5,0</span>
+          <span className="workana-badge__score">{formatWorkanaScore(lang)}</span>
           <span className="workana-badge__main">
             <span className="workana-badge__stars" aria-hidden="true">★★★★★</span>
             <span className="workana-badge__label">{t.testimonials.workana.label}</span>
             <span className="workana-badge__reviews">
-              {WORKANA_REVIEWS} {t.testimonials.workana.reviewsSuffix}
+              {workanaRating.reviews} {t.testimonials.workana.reviewsSuffix}
             </span>
           </span>
         </div>
