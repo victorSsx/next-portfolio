@@ -197,10 +197,7 @@ export function HeroSection() {
         <h1>
           Vic<span>tor.</span>
         </h1>
-        <p className="hero__role">
-          <span>Desenvolvedor</span>
-          <strong>Freelancer</strong>
-        </p>
+        <p className="hero__role">{t.hero.role}</p>
         <p className="hero__lead">
           {t.hero.lead}
         </p>
