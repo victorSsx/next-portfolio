@@ -1,11 +1,65 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { siteData, localizeContent, type Project, type ProjectImage } from "../lib/site-data";
+import { siteData, localizeContent, type Project } from "../lib/site-data";
 import { useLanguage } from "../lib/LanguageContext";
-import { vitrineCopy, vitrineScreenshotLabel, vitrineTechnologyLabel } from "../lib/vitrine-copy";
+import { ProjectDetails } from "./ProjectDetails";
+import { vitrineCopy } from "../lib/vitrine-copy";
 
 const projects = siteData.projects;
+
+const TECHNOLOGIES = [
+  { label: "Astra", matches: /^(?:tema )?astra\b/i },
+  { label: "Elementor", matches: /^elementor(?: pro)?$/i },
+  { label: "Hello Elementor", matches: /^(?:tema )?hello elementor\b/i },
+  { label: "JavaScript", matches: /^javascript\b/i },
+  { label: "Next.js", matches: /^next\.js\b/i },
+  { label: "PHP", matches: /^php\b/i },
+  { label: "React", matches: /^react(?:\.js)?$/i },
+  { label: "Spectra", matches: /^(?:gutenberg\/)?spectra\b/i },
+  { label: "WebGL", matches: /^webgl\b/i },
+  { label: "WooCommerce", matches: /^woocommerce\b/i },
+  { label: "WordPress", matches: /^wordpress\b/i },
+  { label: "WPBakery", matches: /^wpbakery\b/i },
+];
+
+const technologyOptions = TECHNOLOGIES.filter(({ matches }) =>
+  projects.some((project) => project.stack.some((entry) => matches.test(entry.trim())))
+);
+
+const FILTER_COPY = {
+  pt: {
+    search: "Buscar projetos",
+    placeholder: "Nome ou tecnologia",
+    technology: "Tecnologia",
+    anyTechnology: "Todas as tecnologias",
+    clear: "Limpar filtros",
+    empty: "Nenhum projeto combina com esses filtros.",
+    results: (shown: number, total: number) => shown < total ? `${shown} de ${total} projetos` : shown === 1 ? "1 projeto" : `${shown} projetos`,
+  },
+  en: {
+    search: "Search projects",
+    placeholder: "Name or technology",
+    technology: "Technology",
+    anyTechnology: "All technologies",
+    clear: "Clear filters",
+    empty: "No projects match these filters.",
+    results: (shown: number, total: number) => shown < total ? `${shown} of ${total} projects` : shown === 1 ? "1 project" : `${shown} projects`,
+  },
+  es: {
+    search: "Buscar proyectos",
+    placeholder: "Nombre o tecnología",
+    technology: "Tecnología",
+    anyTechnology: "Todas las tecnologías",
+    clear: "Limpiar filtros",
+    empty: "Ningún proyecto coincide con estos filtros.",
+    results: (shown: number, total: number) => shown < total ? `${shown} de ${total} proyectos` : shown === 1 ? "1 proyecto" : `${shown} proyectos`,
+  },
+};
+
+function normalizeSearch(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
 
 // ── Animated counter stat ────────────────────────────────────────────────────
 
@@ -88,33 +142,9 @@ function WordRevealTitle({ text }: { text: string }) {
   );
 }
 
-type DeviceTab = "desktop" | "tablet" | "mobile";
-
-function getProjectVideos(project: Project) {
-  return project.videos?.length ? project.videos : project.video?.src ? [project.video] : [];
-}
-
-function getAvailableTabs(project: Project): DeviceTab[] {
-  const tabs: DeviceTab[] = ["desktop"];
-  if (project.deviceViews?.some((dv) => dv.device === "tablet" && dv.images.length > 0)) tabs.push("tablet");
-  if (project.deviceViews?.some((dv) => dv.device === "mobile" && dv.images.length > 0)) tabs.push("mobile");
-  return tabs;
-}
-
-function getGalleryImages(project: Project, tab: DeviceTab): ProjectImage[] {
-  if (tab === "desktop") return project.gallery;
-  return project.deviceViews?.find((dv) => dv.device === tab)?.images ?? [];
-}
-
-function getDeviceVideos(project: Project, tab: DeviceTab) {
-  if (tab === "desktop") return [];
-  return project.deviceViews?.find((dv) => dv.device === tab)?.videos ?? [];
-}
-
-function ShowcaseDialog({ children, className, label, labelledBy, dialogRef, onDismiss }: {
+function ProjectDialog({ children, className, labelledBy, dialogRef, onDismiss }: {
   children: ReactNode;
   className: string;
-  label?: string;
   labelledBy?: string;
   dialogRef: React.RefObject<HTMLDialogElement | null>;
   onDismiss: () => void;
@@ -131,7 +161,6 @@ function ShowcaseDialog({ children, className, label, labelledBy, dialogRef, onD
     <dialog
       ref={dialogRef}
       className={className}
-      aria-label={label}
       aria-labelledby={labelledBy}
       onCancel={(event) => {
         event.preventDefault();
@@ -155,6 +184,7 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
   const { t, lang } = useLanguage();
   const copy = vitrineCopy[lang];
   const tagLabels: Record<string, string> = copy.tags;
+  const filterCopy = FILTER_COPY[lang];
   // Newest first, so recently added projects surface automatically (localized to the UI language)
   const orderedProjects = useMemo(() => [...projects].reverse().map((p) => localizeContent(p, lang)), [lang]);
 
@@ -168,26 +198,36 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
   }, []);
 
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [activeTechnology, setActiveTechnology] = useState("");
+  const [search, setSearch] = useState("");
+  const hasFilters = Boolean(activeTag || activeTechnology || search.trim());
 
-  const filteredProjects = useMemo(
-    () => (activeTag ? orderedProjects.filter((p) => p.tags?.includes(activeTag)) : orderedProjects),
-    [orderedProjects, activeTag]
-  );
+  const filteredProjects = useMemo(() => {
+    const terms = normalizeSearch(search).trim().split(/\s+/).filter(Boolean);
+    const technology = technologyOptions.find(({ label }) => label === activeTechnology);
+    return orderedProjects.filter((project) => {
+      if (activeTag && !project.tags?.includes(activeTag)) return false;
+      if (technology && !project.stack.some((entry) => technology.matches.test(entry.trim()))) return false;
 
-  // Limit only applies on the unfiltered (recent) view
-  const displayedProjects = useMemo(
-    () => (typeof limit === "number" && !activeTag ? filteredProjects.slice(0, limit) : filteredProjects),
-    [filteredProjects, limit, activeTag]
-  );
+      const searchable = normalizeSearch([project.title, project.category, ...project.stack].join(" "));
+      return terms.every((term) => searchable.includes(term));
+    });
+  }, [orderedProjects, activeTag, activeTechnology, search]);
 
-  // O modo vitrine/carrossel exibe os projetos na própria página.
-  const hasMore = !carousel && !showcase && Boolean(showAllLink) && !activeTag && projects.length > (limit ?? projects.length);
+  const displayedProjects = typeof limit === "number" && !hasFilters
+    ? filteredProjects.slice(0, limit)
+    : filteredProjects;
+
+  const hasMore = !carousel && !showcase && Boolean(showAllLink) && displayedProjects.length < filteredProjects.length;
+
+  const clearFilters = () => {
+    setActiveTag(null);
+    setActiveTechnology("");
+    setSearch("");
+  };
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const activeProject = orderedProjects.find((project) => project.id === activeProjectId);
   const detailsDialog = useRef<HTMLDialogElement>(null);
-  const lightboxDialog = useRef<HTMLDialogElement>(null);
-  const [deviceTab, setDeviceTab] = useState<DeviceTab>("desktop");
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   // Carrossel (modo vitrine): rolagem horizontal com auto-avanço + dots de progresso.
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -238,75 +278,11 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
     carouselRef.current?.scrollTo({ left: 0 });
   }, [activeTag, carousel]);
 
-  const activeProjectVideos = useMemo(
-    () => (activeProject ? getProjectVideos(activeProject) : []),
-    [activeProject]
-  );
-
-  const availableTabs = useMemo(
-    () => (activeProject ? getAvailableTabs(activeProject) : (["desktop"] as DeviceTab[])),
-    [activeProject]
-  );
-
-  const galleryImages = useMemo(
-    () => (activeProject ? getGalleryImages(activeProject, deviceTab) : []),
-    [activeProject, deviceTab]
-  );
-
-  const showcaseImages = useMemo(() => {
-    if (!activeProject) return [];
-    if (deviceTab !== "desktop") return galleryImages;
-    return [
-      activeProject.mainImage,
-      ...galleryImages.filter((image) => image.src !== activeProject.mainImage.src),
-    ];
-  }, [activeProject, deviceTab, galleryImages]);
-
-  const lightboxImages = showcase ? showcaseImages : galleryImages;
-  const lightboxImage = lightboxIdx === null ? undefined : lightboxImages[lightboxIdx];
-
-  const deviceVideos = useMemo(
-    () => (activeProject ? getDeviceVideos(activeProject, deviceTab) : []),
-    [activeProject, deviceTab]
-  );
-
-  const openProject = (project: Project) => {
-    setActiveProjectId(project.id);
-    setDeviceTab("desktop");
-    setLightboxIdx(null);
-  };
-
-  const closeLightbox = () => {
-    lightboxDialog.current?.close();
-    setLightboxIdx(null);
-  };
-
+  const openProject = (project: Project) => setActiveProjectId(project.id);
   const closeProject = () => {
-    closeLightbox();
     detailsDialog.current?.close();
     setActiveProjectId(null);
   };
-
-  const tabLabel = (tab: DeviceTab) => {
-    if (tab === "tablet") return t.projects.modal.tablet;
-    if (tab === "mobile") return showcase ? copy.mobile : t.projects.modal.mobile;
-    return t.projects.modal.desktop;
-  };
-
-  useEffect(() => {
-    if (lightboxIdx === null) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !showcase) setLightboxIdx(null);
-      if (e.key === "ArrowRight") setLightboxIdx((i) => (i !== null ? Math.min(i + 1, lightboxImages.length - 1) : i));
-      if (e.key === "ArrowLeft") setLightboxIdx((i) => (i !== null ? Math.max(i - 1, 0) : i));
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [lightboxIdx, lightboxImages.length, showcase]);
-
-  useEffect(() => {
-    setLightboxIdx(null);
-  }, [deviceTab]);
 
   const renderCard = (project: Project, i: number) => (
     <article
@@ -377,31 +353,6 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
     </article>
   );
 
-  const detailsContent = activeProject && (
-    <>
-      <button
-        aria-label={t.projects.modal.closeDetails}
-        className="project-modal__backdrop"
-        onClick={closeProject}
-        type="button"
-        tabIndex={showcase ? -1 : undefined}
-      />
-      <article className="project-modal__panel">
-        <button
-          className="project-modal__close"
-          onClick={closeProject}
-          type="button"
-          data-dialog-initial-focus={showcase ? true : undefined}
-          aria-label={t.projects.modal.closeDetails}
-        >
-          ×
-        </button>
-        {renderProjectDetails(activeProject)}
-      </article>
-    </>
-  );
-  const lightboxContent = renderLightbox();
-
   return (
     <>
       <section className="section projects" id="projetos">
@@ -439,31 +390,52 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
           </div>
         </div>
 
-        {showFilter && allTags.length > 1 && (
-          <div className="projects-filter" role="group" aria-label={copy.filter} data-animate={showcase ? undefined : true}>
-            <button
-              type="button"
-              className={`projects-filter__chip${activeTag === null ? " is-active" : ""}`}
-              aria-pressed={activeTag === null}
-              onClick={() => setActiveTag(null)}
-            >
-              {t.projects.filterAll}
-            </button>
-            {allTags.map((tag) => (
+        {showFilter && (
+          <div className="project-search" data-animate={showcase ? undefined : true}>
+            <div className="project-search__fields">
+              <label>
+                {filterCopy.search}
+                <input type="search" placeholder={filterCopy.placeholder} value={search} onChange={(event) => setSearch(event.target.value)} />
+              </label>
+              <label>
+                {filterCopy.technology}
+                <select value={activeTechnology} onChange={(event) => setActiveTechnology(event.target.value)}>
+                  <option value="">{filterCopy.anyTechnology}</option>
+                  {technologyOptions.map(({ label }) => <option key={label} value={label}>{label}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="projects-filter" role="group" aria-label={copy.filter}>
               <button
-                key={tag}
                 type="button"
-                className={`projects-filter__chip${activeTag === tag ? " is-active" : ""}`}
-                aria-pressed={activeTag === tag}
-                onClick={() => setActiveTag(tag)}
+                className={`projects-filter__chip${activeTag === null ? " is-active" : ""}`}
+                aria-pressed={activeTag === null}
+                onClick={() => setActiveTag(null)}
               >
-                {showcase ? tagLabels[tag] ?? tag : tag}
+                {t.projects.filterAll}
               </button>
-            ))}
+              {allTags.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  className={`projects-filter__chip${activeTag === tag ? " is-active" : ""}`}
+                  aria-pressed={activeTag === tag}
+                  onClick={() => setActiveTag(tag)}
+                >
+                  {tagLabels[tag] ?? tag}
+                </button>
+              ))}
+            </div>
+            <div className="project-search__status">
+              <p role="status">{filterCopy.results(displayedProjects.length, filteredProjects.length)}</p>
+              {hasFilters && <button type="button" onClick={clearFilters}>{filterCopy.clear}</button>}
+            </div>
           </div>
         )}
 
-        {showcase ? (
+        {displayedProjects.length === 0 ? (
+          <p className="project-search__empty">{filterCopy.empty}</p>
+        ) : showcase ? (
           <div className="showcase-grid">
             {displayedProjects.map(renderShowcaseCard)}
           </div>
@@ -521,232 +493,29 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
         )}
       </section>
 
-      {activeProject && (showcase ? (
-        <ShowcaseDialog className="project-modal" labelledBy="project-modal-title" dialogRef={detailsDialog} onDismiss={closeProject}>
-          {detailsContent}
-        </ShowcaseDialog>
-      ) : (
-        <div className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
-          {detailsContent}
-        </div>
-      ))}
-      {lightboxContent && (showcase ? (
-        <ShowcaseDialog className="lightbox" label={copy.enlargedImage} dialogRef={lightboxDialog} onDismiss={closeLightbox}>
-          {lightboxContent}
-        </ShowcaseDialog>
-      ) : (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label={copy.enlargedImage}>
-          {lightboxContent}
-        </div>
-      ))}
+      {activeProject && (
+        <ProjectDialog className="project-modal project-modal--readme" labelledBy="project-modal-title" dialogRef={detailsDialog} onDismiss={closeProject}>
+          <button
+            aria-label={t.projects.modal.closeDetails}
+            className="project-modal__backdrop"
+            onClick={closeProject}
+            type="button"
+            tabIndex={-1}
+          />
+          <article className="project-modal__panel">
+            <button
+              className="project-modal__close"
+              onClick={closeProject}
+              type="button"
+              data-dialog-initial-focus
+              aria-label={t.projects.modal.closeDetails}
+            >
+              ×
+            </button>
+            <ProjectDetails project={activeProject} showcase={showcase} />
+          </article>
+        </ProjectDialog>
+      )}
     </>
   );
-
-  function renderProjectDetails(activeProject: Project) {
-    return (
-      <>
-        {showcase ? (
-          <section className="project-modal__visual" aria-label={t.projects.modal.galleryLabel}>
-            {availableTabs.length > 1 ? (
-              <div className="modal-device-tabs" role="group" aria-label={copy.device}>
-                {availableTabs.map((tab) => (
-                  <button
-                    key={tab}
-                    className={`modal-device-tab${deviceTab === tab ? " is-active" : ""}`}
-                    onClick={() => setDeviceTab(tab)}
-                    type="button"
-                    aria-pressed={deviceTab === tab}
-                  >
-                    {tabLabel(tab)}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-
-            {showcaseImages[0] ? (
-              <button type="button" className="project-modal__hero-image" onClick={() => setLightboxIdx(0)}>
-                <img src={showcaseImages[0].src} alt="" />
-                <span className="project-modal__hero-caption">
-                  {vitrineScreenshotLabel(lang, showcaseImages[0].label, 0, deviceTab)}
-                  <span aria-hidden="true">↗</span>
-                </span>
-              </button>
-            ) : null}
-          </section>
-        ) : activeProjectVideos.length ? (
-          <div
-            className="project-modal__videos"
-            aria-label={t.projects.modal.videosLabel}
-          >
-            {activeProjectVideos.map((video, index) => (
-              <figure className="project-modal__video" key={`${video.src}-${index}`}>
-                <video controls preload="metadata" poster={video.poster} aria-label={video.label}>
-                  <source src={video.src} />
-                  Seu navegador não suporta vídeo HTML5.
-                </video>
-                <figcaption>{video.label || `Video demo ${index + 1}`}</figcaption>
-              </figure>
-            ))}
-          </div>
-        ) : (
-          <div className="project-modal__video">
-            <img src={activeProject.mainImage.src} alt={activeProject.mainImage.alt} />
-          </div>
-        )}
-
-        <div className="project-modal__content">
-          <div>
-            <p className="eyebrow">{activeProject.category}</p>
-            <h2 id="project-modal-title">{activeProject.title}</h2>
-            <p>{activeProject.summary}</p>
-          </div>
-          <div className="project-modal__meta">
-            <div className="project-modal__status">{activeProject.status}</div>
-            {activeProject.link && (
-              <a
-                className="project-modal__live-btn"
-                href={activeProject.link}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.projects.viewLive} <span aria-hidden="true">↗</span>
-              </a>
-            )}
-          </div>
-        </div>
-
-        <div className="project-modal__details">
-          <section>
-            <h3>{t.projects.modal.workDone}</h3>
-            <ul className="project-modal__work">
-              {activeProject.workDone.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
-
-          <section>
-            <h3>{t.projects.modal.technologies}</h3>
-            <ul className="project-modal__tags">
-              {activeProject.stack.map((item) => (
-                <li key={item}>{showcase ? vitrineTechnologyLabel(lang, item) : item}</li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        {showcase && showcaseImages.length <= 1 ? null : (
-        <section className={`project-modal__gallery${showcase ? " project-modal__gallery--showcase" : ""}`} aria-label={t.projects.modal.galleryLabel}>
-          {!showcase && availableTabs.length > 1 && (
-            <div className="modal-device-tabs" role="tablist" aria-label={copy.device}>
-              {availableTabs.map((tab) => (
-                <button
-                  key={tab}
-                  className={`modal-device-tab${deviceTab === tab ? " is-active" : ""}`}
-                  onClick={() => setDeviceTab(tab)}
-                  type="button"
-                  role="tab"
-                  aria-selected={deviceTab === tab}
-                >
-                  {tabLabel(tab)}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {(showcase ? showcaseImages.length > 1 : galleryImages.length > 0) ? (
-            <div className="gallery-grid">
-              {(showcase ? showcaseImages.slice(1) : galleryImages).map((image, idx) => {
-                const lightboxIndex = showcase ? idx + 1 : idx;
-                if (showcase) {
-                  return (
-                    <button key={`${image.src}-${idx}`} className="gallery-grid__item" onClick={() => setLightboxIdx(lightboxIndex)} type="button">
-                      <img src={image.src} alt="" loading="lazy" />
-                      <span>{vitrineScreenshotLabel(lang, image.label, lightboxIndex, deviceTab)}</span>
-                    </button>
-                  );
-                }
-                return (
-                <figure
-                  key={`${image.src}-${idx}`}
-                  className="gallery-grid__item"
-                  onClick={() => setLightboxIdx(lightboxIndex)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === "Enter" && setLightboxIdx(lightboxIndex)}
-                  aria-label={image.alt || image.label}
-                >
-                  <img src={image.src} alt={image.alt} loading="lazy" />
-                  {image.label && <figcaption>{image.label}</figcaption>}
-                </figure>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="modal-gallery-empty">{t.projects.modal.emptyGallery}</p>
-          )}
-
-          {!showcase && deviceVideos.length > 0 && (
-            <div className="project-modal__device-videos">
-              {deviceVideos.map((video, index) => (
-                <figure key={`${video.src}-${index}`}>
-                  <video controls preload="metadata" poster={video.poster}>
-                    <source src={video.src} />
-                  </video>
-                  <figcaption>{video.label}</figcaption>
-                </figure>
-              ))}
-            </div>
-          )}
-        </section>
-        )}
-      </>
-    );
-  }
-
-  function renderLightbox() {
-    if (lightboxIdx === null || !lightboxImage || !activeProject) return null;
-    const caption = showcase
-      ? vitrineScreenshotLabel(lang, lightboxImage.label, lightboxIdx, deviceTab)
-      : lightboxImage.label;
-
-    return (
-      <>
-        <button className="lightbox__backdrop" onClick={closeLightbox} type="button" aria-label={t.projects.modal.close} tabIndex={showcase ? -1 : undefined} />
-        <div className="lightbox__inner">
-          <button className="lightbox__close" onClick={closeLightbox} type="button" data-dialog-initial-focus={showcase ? true : undefined} aria-label={t.projects.modal.close}>
-            ×
-          </button>
-          <img
-            className="lightbox__img"
-            src={lightboxImage.src}
-            alt={showcase ? `${activeProject.title} — ${caption}` : lightboxImage.alt}
-          />
-          {caption && <p className="lightbox__caption">{caption}</p>}
-          {lightboxImages.length > 1 && (
-            <>
-              <button
-                className="lightbox__nav lightbox__nav--prev"
-                type="button"
-                onClick={() => setLightboxIdx((i) => (i !== null ? Math.max(i - 1, 0) : i))}
-                disabled={lightboxIdx === 0}
-                aria-label={copy.previousImage}
-              >
-                ‹
-              </button>
-              <button
-                className="lightbox__nav lightbox__nav--next"
-                type="button"
-                onClick={() => setLightboxIdx((i) => (i !== null ? Math.min(i + 1, lightboxImages.length - 1) : i))}
-                disabled={lightboxIdx === lightboxImages.length - 1}
-                aria-label={copy.nextImage}
-              >
-                ›
-              </button>
-            </>
-          )}
-        </div>
-      </>
-    );
-  }
 }

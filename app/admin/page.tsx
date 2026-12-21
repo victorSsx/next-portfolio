@@ -3,37 +3,57 @@
 import { useMemo, useState, type ChangeEvent } from "react";
 import {
   siteData as defaultSiteData,
-  type AvailabilityStatus,
   type BudgetService,
   type ContentI18n,
   type Coupon,
-  type DeviceView,
   type FreeTool,
   type Lead,
   type PaymentLink,
   type PendingTestimonial,
   type Project,
-  type ProjectImage,
-  type ProjectVideo,
   type SiteData,
   type Testimonial,
 } from "../lib/site-data";
+import { vitrineCopy } from "../lib/vitrine-copy";
 import { analyzeScope, buildProposal, computeTotals, formatBRL } from "../lib/scope-analyzer";
 
 type AdminTab =
   | "projects"
   | "services"
   | "categories"
-  | "technologies"
   | "testimonials"
   | "freetools"
   | "pagamentos"
   | "analise"
   | "leads"
   | "consultor";
+const MAIN_TABS = [
+  ["projects", "Projetos"],
+  ["services", "Serviços e preços"],
+  ["categories", "Categorias de serviços"],
+  ["freetools", "Ferramentas gratuitas"],
+] as const;
+
+const SECONDARY_TABS = [
+  ["analise", "Análise de escopo"],
+  ["consultor", "Consultor IA"],
+  ["testimonials", "Depoimentos arquivados"],
+  ["leads", "Pedidos recebidos"],
+  ["pagamentos", "Links de pagamento"],
+] as const;
+
+const PROJECT_TYPES = Object.entries(vitrineCopy.pt.tags);
+
+function getSiteUrl(value?: string) {
+  try {
+    const url = new URL(value ?? "");
+    return url.protocol === "https:" || url.protocol === "http:" ? url : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 type SaveStatus = "idle" | "loading" | "saving" | "uploading" | "saved" | "error";
-type UploadKind = "main-image" | "gallery" | "video" | "video-poster";
-type DeviceViewDevice = "tablet" | "mobile";
 type UploadPayload = {
   asset?: { src: string };
   error?: string;
@@ -41,17 +61,12 @@ type UploadPayload = {
 
 const cloneSiteData = () => structuredClone(defaultSiteData) as SiteData;
 
-const linesToArray = (value: string) =>
-  value
-    .split(/\r?\n/)
-    .map((item) => item.trim())
-    .filter(Boolean);
+const linesToArray = (value: string) => value.split(/\r?\n/);
 
 const arrayToLines = (items?: string[]) => (items || []).join("\n");
 
 const makeId = (prefix: string) => `${prefix}-${Date.now().toString(36)}`;
 const maxImageUploadBytes = 8 * 1024 * 1024;
-const maxVideoUploadBytes = 4 * 1024 * 1024;
 const uploadTimeoutMs = 60000;
 
 const formatFileSize = (bytes: number) => {
@@ -59,16 +74,11 @@ const formatFileSize = (bytes: number) => {
   return `${mb.toLocaleString("pt-BR", { maximumFractionDigits: mb >= 10 ? 0 : 1 })} MB`;
 };
 
-const getProjectVideos = (project?: Project | null): ProjectVideo[] => {
-  if (!project) return [];
-  if (project.videos?.length) return project.videos;
-  return project.video?.src ? [project.video] : [];
-};
-
 const createProject = (): Project => ({
   id: makeId("projeto"),
   title: "Novo projeto",
   category: "Landing Page",
+  tags: ["Landing pages"],
   status: "Projeto em fase final / ainda não hospedado",
   stack: [],
   summary: "",
@@ -162,10 +172,10 @@ export default function AdminPage() {
   const [message, setMessage] = useState("");
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>("projects");
+  const [projectSearch, setProjectSearch] = useState("");
   const [data, setData] = useState<SiteData>(() => cloneSiteData());
   const [activeProjectId, setActiveProjectId] = useState(defaultSiteData.projects[0]?.id || "");
   const [activeServiceId, setActiveServiceId] = useState(defaultSiteData.services[0]?.id || "");
-  const [uploadingKey, setUploadingKey] = useState("");
   const [assetPreviews, setAssetPreviews] = useState<Record<string, string>>({});
   const [confirmDeleteTestimonialId, setConfirmDeleteTestimonialId] = useState<string | null>(null);
   const [scopeText, setScopeText] = useState("");
@@ -194,12 +204,12 @@ export default function AdminPage() {
     [activeProjectId, data.projects]
   );
 
+  const activeProjectUrl = getSiteUrl(activeProject?.link);
+
   const activeService = useMemo(
     () => data.services.find((s) => s.id === activeServiceId) || data.services[0],
     [activeServiceId, data.services]
   );
-
-  const activeProjectVideos = useMemo(() => getProjectVideos(activeProject), [activeProject]);
 
   const previewFor = (src?: string) => (src ? assetPreviews[src] || src : "");
 
@@ -217,141 +227,18 @@ export default function AdminPage() {
     }));
   };
 
-  const updateProjectId = (id: string, nextId: string) => {
-    updateProject(id, { id: nextId });
-    setActiveProjectId(nextId);
-  };
-
-  const updateProjectVideos = (id: string, videos: ProjectVideo[]) => {
-    updateProject(id, { video: videos[0], videos });
-  };
-
-  const updateVideoItem = (index: number, update: Partial<ProjectVideo>) => {
-    if (!activeProject) return;
-    updateProjectVideos(
-      activeProject.id,
-      activeProjectVideos.map((v, i) => (i === index ? { ...v, ...update } : v))
-    );
-  };
-
-  const removeVideoItem = (index: number) => {
-    if (!activeProject) return;
-    updateProjectVideos(
-      activeProject.id,
-      activeProjectVideos.filter((_, i) => i !== index)
-    );
-  };
-
-  const updateGalleryItem = (index: number, update: Partial<ProjectImage>) => {
-    if (!activeProject) return;
-    updateProject(activeProject.id, {
-      gallery: activeProject.gallery.map((img, i) => (i === index ? { ...img, ...update } : img)),
-    });
-  };
-
-  const removeGalleryItem = (index: number) => {
-    if (!activeProject) return;
-    updateProject(activeProject.id, {
-      gallery: activeProject.gallery.filter((_, i) => i !== index),
-    });
-  };
-
-  // ── Device view helpers ──────────────────────────────────────────────────────
-
-  const getDeviceView = (device: DeviceViewDevice): DeviceView | undefined =>
-    activeProject?.deviceViews?.find((dv) => dv.device === device);
-
-  const updateDeviceViews = (id: string, deviceViews: DeviceView[]) => {
-    updateProject(id, { deviceViews: deviceViews.length ? deviceViews : undefined });
-  };
-
-  const addDeviceView = (device: DeviceViewDevice) => {
-    if (!activeProject) return;
-    const existing = activeProject.deviceViews || [];
-    if (existing.some((dv) => dv.device === device)) return;
-    updateDeviceViews(activeProject.id, [...existing, { device, images: [], videos: [] }]);
-  };
-
-  const removeDeviceView = (device: DeviceViewDevice) => {
-    if (!activeProject) return;
-    updateDeviceViews(
-      activeProject.id,
-      (activeProject.deviceViews || []).filter((dv) => dv.device !== device)
-    );
-  };
-
-  const updateDeviceViewImage = (device: DeviceViewDevice, index: number, update: Partial<ProjectImage>) => {
-    if (!activeProject) return;
-    const views = activeProject.deviceViews || [];
-    updateDeviceViews(
-      activeProject.id,
-      views.map((dv) =>
-        dv.device !== device
-          ? dv
-          : { ...dv, images: dv.images.map((img, i) => (i === index ? { ...img, ...update } : img)) }
-      )
-    );
-  };
-
-  const removeDeviceViewImage = (device: DeviceViewDevice, index: number) => {
-    if (!activeProject) return;
-    const views = activeProject.deviceViews || [];
-    updateDeviceViews(
-      activeProject.id,
-      views.map((dv) =>
-        dv.device !== device ? dv : { ...dv, images: dv.images.filter((_, i) => i !== index) }
-      )
-    );
-  };
-
-  const updateDeviceViewVideo = (device: DeviceViewDevice, index: number, update: Partial<ProjectVideo>) => {
-    if (!activeProject) return;
-    const views = activeProject.deviceViews || [];
-    updateDeviceViews(
-      activeProject.id,
-      views.map((dv) =>
-        dv.device !== device
-          ? dv
-          : { ...dv, videos: (dv.videos || []).map((v, i) => (i === index ? { ...v, ...update } : v)) }
-      )
-    );
-  };
-
-  const removeDeviceViewVideo = (device: DeviceViewDevice, index: number) => {
-    if (!activeProject) return;
-    const views = activeProject.deviceViews || [];
-    updateDeviceViews(
-      activeProject.id,
-      views.map((dv) =>
-        dv.device !== device ? dv : { ...dv, videos: (dv.videos || []).filter((_, i) => i !== index) }
-      )
-    );
-  };
-
-  // ── Upload helpers ───────────────────────────────────────────────────────────
-
-  const uploadFile = async (project: Project, file: File, kind: UploadKind, key: string) => {
-    const isVideo = kind === "video";
-    const maxSize = isVideo ? maxVideoUploadBytes : maxImageUploadBytes;
-
-    if (file.size > maxSize) {
+  const uploadFile = async (project: Project, file: File) => {
+    if (file.size > maxImageUploadBytes) {
       setStatus("error");
-      setMessage(
-        isVideo
-          ? `Esse video tem ${formatFileSize(file.size)}. Para upload direto na Vercel, envie um MP4 comprimido de ate ${formatFileSize(maxSize)}.`
-          : `Essa imagem tem ${formatFileSize(file.size)}. Envie uma imagem de ate ${formatFileSize(maxSize)}.`
-      );
-      setUploadingKey("");
+      setMessage(`Essa imagem tem ${formatFileSize(file.size)}. Escolha um arquivo de até ${formatFileSize(maxImageUploadBytes)}.`);
       return null;
     }
 
     setStatus("uploading");
-    setMessage("Enviando arquivo. Aguarde alguns segundos.");
-    setUploadingKey(key);
-
+    setMessage("Enviando a imagem de capa…");
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("kind", kind);
+    formData.append("kind", "main-image");
     formData.append("projectId", project.id);
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), uploadTimeoutMs);
@@ -374,7 +261,7 @@ export default function AdminPage() {
         throw new Error(payload.error || text || "Nao foi possivel enviar o arquivo.");
       }
       setStatus("saved");
-      setMessage("Arquivo enviado. Clique em Salvar alteracoes para publicar no site.");
+      setMessage("Capa enviada. Salve as alterações para atualizar o projeto.");
       return payload.asset.src;
     } catch (error) {
       setStatus("error");
@@ -388,166 +275,24 @@ export default function AdminPage() {
       return null;
     } finally {
       window.clearTimeout(timeout);
-      setUploadingKey("");
     }
   };
 
   const uploadMainImage = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file || !activeProject) return;
-    const src = await uploadFile(activeProject, file, "main-image", "main-image");
+    const src = await uploadFile(activeProject, file);
     if (src) {
       rememberPreview(src, file);
-      updateProject(activeProject.id, {
-        mainImage: { src, alt: activeProject.mainImage.alt || `${activeProject.title} - imagem principal` },
-      });
+      setData((current) => ({
+        ...current,
+        projects: current.projects.map((project) => project.id === activeProject.id
+          ? { ...project, mainImage: { src, alt: project.mainImage.alt || project.title } }
+          : project),
+      }));
     }
     event.target.value = "";
   };
-
-  const uploadVideo = async (event: ChangeEvent<HTMLInputElement>, index?: number) => {
-    const file = event.target.files?.[0];
-    if (!file || !activeProject) return;
-    const isReplacing = typeof index === "number";
-    const src = await uploadFile(activeProject, file, "video", isReplacing ? `video-${index}` : "video-new");
-    if (src) {
-      rememberPreview(src, file);
-      const next: ProjectVideo = {
-        src,
-        poster: activeProject.mainImage.src,
-        label: `Video demo ${isReplacing ? index + 1 : activeProjectVideos.length + 1} de ${activeProject.title}`,
-      };
-      updateProjectVideos(
-        activeProject.id,
-        isReplacing
-          ? activeProjectVideos.map((v, i) =>
-              i === index ? { ...v, src, label: v.label || next.label, poster: v.poster || next.poster } : v
-            )
-          : [...activeProjectVideos, next]
-      );
-    }
-    event.target.value = "";
-  };
-
-  const uploadVideoPoster = async (event: ChangeEvent<HTMLInputElement>, index: number) => {
-    const file = event.target.files?.[0];
-    if (!file || !activeProject) return;
-    const src = await uploadFile(activeProject, file, "video-poster", `video-poster-${index}`);
-    if (src) {
-      rememberPreview(src, file);
-      updateVideoItem(index, { poster: src });
-    }
-    event.target.value = "";
-  };
-
-  const uploadGalleryImage = async (event: ChangeEvent<HTMLInputElement>, index?: number) => {
-    const file = event.target.files?.[0];
-    if (!file || !activeProject) return;
-    const isReplacing = typeof index === "number";
-    const src = await uploadFile(activeProject, file, "gallery", isReplacing ? `gallery-${index}` : "gallery-new");
-    if (src) {
-      rememberPreview(src, file);
-      if (isReplacing) {
-        updateProject(activeProject.id, {
-          gallery: activeProject.gallery.map((img, i) => (i === index ? { ...img, src } : img)),
-        });
-      } else {
-        updateProject(activeProject.id, {
-          gallery: [
-            ...activeProject.gallery,
-            { src, alt: `${activeProject.title} - print do projeto`, label: `Print ${activeProject.gallery.length + 1}` },
-          ],
-        });
-      }
-    }
-    event.target.value = "";
-  };
-
-  const uploadDeviceImage = async (
-    event: ChangeEvent<HTMLInputElement>,
-    device: DeviceViewDevice,
-    index?: number
-  ) => {
-    const file = event.target.files?.[0];
-    if (!file || !activeProject) return;
-    const isReplacing = typeof index === "number";
-    const key = isReplacing ? `dv-${device}-img-${index}` : `dv-${device}-img-new`;
-    const src = await uploadFile(activeProject, file, "gallery", key);
-    if (src) {
-      rememberPreview(src, file);
-      const proj = activeProject;
-      const views = proj.deviceViews || [];
-      if (isReplacing) {
-        updateDeviceViews(
-          proj.id,
-          views.map((dv) =>
-            dv.device !== device ? dv : { ...dv, images: dv.images.map((img, i) => (i === index ? { ...img, src } : img)) }
-          )
-        );
-      } else {
-        updateDeviceViews(
-          proj.id,
-          views.map((dv) =>
-            dv.device !== device
-              ? dv
-              : {
-                  ...dv,
-                  images: [
-                    ...dv.images,
-                    { src, alt: `${proj.title} - vista ${device}`, label: `${device} ${dv.images.length + 1}` },
-                  ],
-                }
-          )
-        );
-      }
-    }
-    event.target.value = "";
-  };
-
-  const uploadDeviceVideo = async (
-    event: ChangeEvent<HTMLInputElement>,
-    device: DeviceViewDevice,
-    index?: number
-  ) => {
-    const file = event.target.files?.[0];
-    if (!file || !activeProject) return;
-    const isReplacing = typeof index === "number";
-    const key = isReplacing ? `dv-${device}-vid-${index}` : `dv-${device}-vid-new`;
-    const src = await uploadFile(activeProject, file, "video", key);
-    if (src) {
-      rememberPreview(src, file);
-      const proj = activeProject;
-      const views = proj.deviceViews || [];
-      if (isReplacing) {
-        updateDeviceViews(
-          proj.id,
-          views.map((dv) =>
-            dv.device !== device
-              ? dv
-              : { ...dv, videos: (dv.videos || []).map((v, i) => (i === index ? { ...v, src } : v)) }
-          )
-        );
-      } else {
-        updateDeviceViews(
-          proj.id,
-          views.map((dv) =>
-            dv.device !== device
-              ? dv
-              : {
-                  ...dv,
-                  videos: [
-                    ...(dv.videos || []),
-                    { src, poster: proj.mainImage.src, label: `Video ${device} de ${proj.title}` },
-                  ],
-                }
-          )
-        );
-      }
-    }
-    event.target.value = "";
-  };
-
-  // ── Service helpers ──────────────────────────────────────────────────────────
 
   const updateService = (id: string, update: Partial<BudgetService>) => {
     setData((cur) => ({
@@ -817,38 +562,52 @@ export default function AdminPage() {
   const loadData = async () => {
     setStatus("loading");
     setMessage("");
-    const response = await fetch("/api/admin/data", { headers: { "x-admin-password": password } });
-    const payload = await response.json();
-    if (!response.ok) {
+    try {
+      const response = await fetch("/api/admin/data", { headers: { "x-admin-password": password } });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Não foi possível entrar.");
+
+      setData(payload.data);
+      setActiveProjectId(payload.data.projects.at(-1)?.id || "");
+      setActiveServiceId(payload.data.services[0]?.id || "");
+      setIsUnlocked(true);
+      setStatus("idle");
+    } catch (error) {
       setStatus("error");
-      setMessage(payload.error || "Não foi possível entrar.");
-      return;
+      setMessage(error instanceof Error ? error.message : "Não foi possível entrar. Tente novamente.");
     }
-    setData(payload.data);
-    setActiveProjectId(payload.data.projects[0]?.id || "");
-    setActiveServiceId(payload.data.services[0]?.id || "");
-    setIsUnlocked(true);
-    setStatus("idle");
   };
 
   const saveData = async () => {
-    setStatus("saving");
-    setMessage("");
-    const response = await fetch("/api/admin/data", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-admin-password": password },
-      body: JSON.stringify({ data }),
-    });
-    const payload = await response.json();
-    if (!response.ok) {
+    const incompleteProject = data.projects.find((project) =>
+      !project.title.trim() || !project.mainImage.src.trim() || (project.link && !getSiteUrl(project.link))
+    );
+
+    if (incompleteProject) {
+      setActiveTab("projects");
+      setActiveProjectId(incompleteProject.id);
       setStatus("error");
-      setMessage(payload.error || "Não foi possível salvar.");
+      setMessage("Preencha o nome e a capa do projeto. Se houver um link ao vivo, use um endereço HTTP ou HTTPS válido.");
       return;
     }
-    setStatus("saved");
-    setMessage(
-      payload.mode === "github" ? "Salvo no GitHub. A Vercel vai publicar o deploy." : "Salvo no arquivo local."
-    );
+
+    setStatus("saving");
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-password": password },
+        body: JSON.stringify({ data }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Não foi possível salvar.");
+
+      setStatus("saved");
+      setMessage(payload.mode === "github" ? "Alterações salvas. A Vercel vai atualizar o site." : "Alterações salvas no arquivo local.");
+    } catch (error) {
+      setStatus("error");
+      setMessage(error instanceof Error ? error.message : "Não foi possível salvar. Tente novamente.");
+    }
   };
 
   // Traduz o conteúdo (PT → EN/ES) por IA e preenche os campos i18n. Depois é só Salvar.
@@ -955,7 +714,7 @@ export default function AdminPage() {
           </div>
           <p className="eyebrow">Acesso privado</p>
           <h1 id="admin-login-title">Painel do portfólio</h1>
-          <p className="admin-login__lead">Gerencie seus projetos, preços, categorias e tecnologias em um só lugar.</p>
+          <p className="admin-login__lead">Gerencie os projetos, serviços e preços do portfólio.</p>
 
           <form
             className="admin-login__form"
@@ -1006,14 +765,30 @@ export default function AdminPage() {
     );
   }
 
+  const renderTab = (id: AdminTab, label: string) => (
+    <button
+      key={id}
+      className={activeTab === id ? "is-active" : ""}
+      aria-pressed={activeTab === id}
+      onClick={() => setActiveTab(id)}
+      type="button"
+    >
+      {label}
+    </button>
+  );
+
+  const matchingProjects = [...data.projects].reverse().filter((project) =>
+    `${project.title} ${project.category}`.toLocaleLowerCase().includes(projectSearch.trim().toLocaleLowerCase())
+  );
+
   // ── Main panel ───────────────────────────────────────────────────────────────
 
   return (
-    <main className="admin-page">
+    <main className="admin-page admin-page--portfolio">
       <header className="admin-header">
         <div>
-          <p className="eyebrow">Admin</p>
           <h1>Painel do portfólio</h1>
+          <p className="admin-header__description">Edite os projetos e os preços exibidos no portfólio.</p>
         </div>
         <div className="admin-header__actions">
           <a className="admin-link" href="/">Ver site</a>
@@ -1029,7 +804,7 @@ export default function AdminPage() {
           </button>
           <button
             className="button button--primary"
-            disabled={status === "saving" || status === "uploading"}
+            disabled={translating || status === "saving" || status === "uploading"}
             onClick={saveData}
             type="button"
           >
@@ -1039,99 +814,43 @@ export default function AdminPage() {
       </header>
 
       {message ? (
-        <p className={`admin-status admin-status--${status === "error" ? "error" : "success"}`}>{message}</p>
+        <p role="status" className={`admin-status admin-status--${status === "error" ? "error" : "success"}`}>{message}</p>
       ) : null}
 
-      <div className="admin-site-settings">
-        <p className="admin-site-settings__label">Disponibilidade</p>
-        <div className="admin-avail-options">
-          {(["available", "busy", "unavailable"] as AvailabilityStatus[]).map((val) => (
-            <label
-              key={val}
-              className={`admin-avail-option admin-avail-option--${val}${(data.availability ?? "available") === val ? " is-active" : ""}`}
-            >
-              <input
-                type="radio"
-                name="availability"
-                value={val}
-                checked={(data.availability ?? "available") === val}
-                onChange={() => setData((cur) => ({ ...cur, availability: val }))}
-              />
-              <span className="admin-avail-dot" />
-              {val === "available" ? "Disponível" : val === "busy" ? "Em projeto" : "Indisponível"}
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <div className="admin-metrics">
-        <span className="admin-metrics__label">Métricas e SEO</span>
-        <a
-          className="admin-metrics__link"
-          href="https://analytics.google.com/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Google Analytics <span aria-hidden="true">↗</span>
-        </a>
-        <a
-          className="admin-metrics__link"
-          href="https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fnext-portfolio-navy-five-46.vercel.app"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Search Console <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-
-      <nav className="admin-tabs" aria-label="Seções administrativas">
-        {(["projects", "services", "categories", "technologies", "testimonials", "freetools", "pagamentos", "analise", "leads", "consultor"] as const).map((id) => {
-          const pendingCount =
-            id === "testimonials"
-              ? (data.pendingTestimonials?.length ?? 0)
-              : id === "leads"
-                ? (data.leads?.length ?? 0)
-                : 0;
-          return (
-            <button
-              className={activeTab === id ? "is-active" : ""}
-              key={id}
-              onClick={() => setActiveTab(id)}
-              type="button"
-            >
-              {id === "projects"
-                ? "Projetos"
-                : id === "services"
-                  ? "Serviços e preços"
-                  : id === "categories"
-                    ? "Categorias"
-                    : id === "technologies"
-                      ? "Tecnologias"
-                      : id === "testimonials"
-                        ? "Depoimentos"
-                        : id === "freetools"
-                          ? "Sistemas grátis"
-                          : id === "pagamentos"
-                            ? "Pagamentos"
-                            : id === "analise"
-                              ? "Análise de escopo"
-                              : id === "leads"
-                                ? "Pedidos"
-                                : "Consultor IA"}
-              {pendingCount > 0 && <span className="admin-tab-badge">{pendingCount}</span>}
-            </button>
-          );
-        })}
+      <nav className="admin-tabs" aria-label="Seções do portfólio">
+        {MAIN_TABS.map(([id, label]) => renderTab(id, label))}
       </nav>
+      <details className="admin-secondary">
+        <summary>Ferramentas avançadas e histórico</summary>
+        <nav className="admin-tabs" aria-label="Ferramentas avançadas">
+          {SECONDARY_TABS.map(([id, label]) => renderTab(id, label))}
+        </nav>
+        <div className="admin-metrics">
+          <span className="admin-metrics__label">Métricas e SEO</span>
+          <a
+            className="admin-metrics__link"
+            href="https://analytics.google.com/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Google Analytics <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            className="admin-metrics__link"
+            href="https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fnext-portfolio-navy-five-46.vercel.app"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Search Console <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </details>
 
       {/* ── Projects tab ─────────────────────────────────────────────────────── */}
       {activeTab === "projects" ? (
         <>
-          <div className="admin-card admin-stats-card">
-            <div className="admin-card__head">
-              <p className="eyebrow">Seção de Projetos</p>
-              <h2>Números do portfólio</h2>
-            </div>
+          <details className="admin-card admin-stats-card">
+            <summary>Números do portfólio</summary>
             <p className="admin-card__desc">
               As estatísticas animadas no topo da seção de projetos. Atualize conforme for concluindo trabalhos — o texto de cada número fica traduzido automaticamente.
             </p>
@@ -1166,7 +885,7 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </details>
 
           <section className="admin-layout">
           <aside className="admin-list">
@@ -1177,30 +896,38 @@ export default function AdminPage() {
                 const p = createProject();
                 setData((cur) => ({ ...cur, projects: [...cur.projects, p] }));
                 setActiveProjectId(p.id);
+                setProjectSearch("");
               }}
             >
               + Novo projeto
             </button>
-            {data.projects.map((project) => (
-              <button
-                className={`admin-list__item${activeProject?.id === project.id ? " is-active" : ""}`}
-                key={project.id}
-                onClick={() => setActiveProjectId(project.id)}
-                type="button"
-              >
-                {project.mainImage.src ? (
-                  <img
-                    className="admin-list__thumb"
-                    src={previewFor(project.mainImage.src)}
-                    alt=""
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <span className="admin-list__thumb admin-list__thumb--empty" aria-hidden="true" />
-                )}
-                <span>{project.title}</span>
-              </button>
-            ))}
+            <label className="admin-project-search">
+              Buscar projeto
+              <input type="search" value={projectSearch} onChange={(event) => setProjectSearch(event.target.value)} />
+            </label>
+            <div className="admin-project-list">
+              {matchingProjects.map((project) => (
+                <button
+                  className={`admin-list__item${activeProject?.id === project.id ? " is-active" : ""}`}
+                  key={project.id}
+                  onClick={() => setActiveProjectId(project.id)}
+                  type="button"
+                >
+                  {project.mainImage.src ? (
+                    <img
+                      className="admin-list__thumb"
+                      src={previewFor(project.mainImage.src)}
+                      alt=""
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <span className="admin-list__thumb admin-list__thumb--empty" aria-hidden="true" />
+                  )}
+                  <span>{project.title}</span>
+                </button>
+              ))}
+              {matchingProjects.length === 0 && <p className="admin-hint">Nenhum projeto encontrado.</p>}
+            </div>
           </aside>
 
           {activeProject ? (
@@ -1218,13 +945,6 @@ export default function AdminPage() {
                     <input
                       value={activeProject.title}
                       onChange={(e) => updateProject(activeProject.id, { title: e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    ID
-                    <input
-                      value={activeProject.id}
-                      onChange={(e) => updateProjectId(activeProject.id, e.target.value)}
                     />
                   </label>
                   <label>
@@ -1255,9 +975,9 @@ export default function AdminPage() {
                       }
                       placeholder="https://cliente.com.br"
                     />
-                    {activeProject.link && (
+                    {activeProjectUrl && (
                       <a
-                        href={activeProject.link}
+                        href={activeProjectUrl.href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="admin-link-preview"
@@ -1268,41 +988,48 @@ export default function AdminPage() {
                     )}
                   </div>
                 </label>
-                <label>
-                  Descrição curta
-                  <textarea
-                    value={activeProject.summary}
-                    onChange={(e) => updateProject(activeProject.id, { summary: e.target.value })}
-                  />
-                </label>
-                <label>
-                  Tags de filtro <span className="admin-hint">(separadas por vírgula — usadas no filtro de projetos. Ex: Lojas / E-commerce, Saúde)</span>
-                  <input
-                    value={(activeProject.tags ?? []).join(", ")}
-                    onChange={(e) =>
-                      updateProject(activeProject.id, {
-                        tags: e.target.value
-                          .split(",")
-                          .map((tag) => tag.trim())
-                          .filter(Boolean),
-                      })
-                    }
-                    placeholder="Ex: Lojas / E-commerce"
-                  />
-                </label>
+                {activeProjectUrl?.protocol === "https:" && (
+                  <label className="admin-preview-toggle">
+                    <input
+                      type="checkbox"
+                      checked={activeProject.embedPreview !== false}
+                      onChange={(event) => updateProject(activeProject.id, { embedPreview: event.target.checked })}
+                    />
+                    <span>
+                      Exibir mini navegador no projeto
+                      <small className="admin-hint">Desative se o site bloquear a incorporação. O link ao vivo continua disponível.</small>
+                    </span>
+                  </label>
+                )}
+                <fieldset className="admin-project-types">
+                  <legend>Tipos usados no filtro</legend>
+                  {[...PROJECT_TYPES, ...(activeProject.tags ?? [])
+                    .filter((tag) => !Object.hasOwn(vitrineCopy.pt.tags, tag))
+                    .map((tag) => [tag, tag])].map(([tag, label]) => {
+                    const selected = activeProject.tags?.includes(tag) ?? false;
+                    return (
+                      <label key={tag}>
+                        <input type="checkbox" checked={selected} onChange={() => updateProject(activeProject.id, {
+                          tags: selected ? activeProject.tags?.filter((item) => item !== tag) : [...(activeProject.tags ?? []), tag],
+                        })} />
+                        {label}
+                      </label>
+                    );
+                  })}
+                </fieldset>
               </div>
 
               {/* Media card */}
               <div className="admin-card">
                 <div className="admin-card__head">
                   <p className="eyebrow">Mídia</p>
-                  <h2>Imagem principal e vídeos</h2>
+                  <h2>Capa do projeto</h2>
                 </div>
                 <p className="admin-card__desc">
-                  Escolha os arquivos do computador. O painel preenche o caminho automaticamente.
+                  A capa aparece no cartão e no topo dos detalhes do projeto.
                 </p>
 
-                <div className="admin-media-grid">
+                <div className="admin-cover-editor">
                   <article className="admin-media-card">
                     <div className="admin-media-preview">
                       {activeProject.mainImage.src ? (
@@ -1311,11 +1038,11 @@ export default function AdminPage() {
                           alt={activeProject.mainImage.alt || activeProject.title}
                         />
                       ) : (
-                        <span>Sem imagem principal</span>
+                        <span>Sem capa</span>
                       )}
                     </div>
                     <label className="admin-upload-button">
-                      {uploadingKey === "main-image" ? "Enviando..." : "Enviar imagem principal"}
+                      {status === "uploading" ? "Enviando…" : "Enviar capa"}
                       <input accept="image/*" disabled={status === "uploading"} onChange={uploadMainImage} type="file" />
                     </label>
                     <label>
@@ -1340,94 +1067,6 @@ export default function AdminPage() {
                     </details>
                   </article>
 
-                  <article className="admin-media-card admin-video-manager">
-                    <div className="admin-video-heading">
-                      <div>
-                        <strong>Vídeos demo</strong>
-                        <span>Use vídeos curtos e comprimidos, até {formatFileSize(maxVideoUploadBytes)} cada.</span>
-                      </div>
-                      <label className="admin-upload-button">
-                        {uploadingKey === "video-new" ? "Enviando..." : "+ Adicionar vídeo"}
-                        <input
-                          accept="video/mp4,video/webm,video/quicktime"
-                          disabled={status === "uploading"}
-                          onChange={(e) => uploadVideo(e)}
-                          type="file"
-                        />
-                      </label>
-                    </div>
-
-                    {activeProjectVideos.length ? (
-                      <div className="admin-video-list">
-                        {activeProjectVideos.map((video, index) => (
-                          <section className="admin-video-item" key={`${video.src}-${index}`}>
-                            <div className="admin-media-preview admin-media-preview--video">
-                              <video controls preload="metadata" poster={previewFor(video.poster || activeProject.mainImage.src)}>
-                                <source src={previewFor(video.src)} />
-                              </video>
-                            </div>
-                            <div className="admin-media-actions">
-                              <label className="admin-upload-button admin-upload-button--ghost">
-                                {uploadingKey === `video-${index}` ? "Enviando..." : "Trocar vídeo"}
-                                <input
-                                  accept="video/mp4,video/webm,video/quicktime"
-                                  disabled={status === "uploading"}
-                                  onChange={(e) => uploadVideo(e, index)}
-                                  type="file"
-                                />
-                              </label>
-                              <label className="admin-upload-button admin-upload-button--ghost">
-                                {uploadingKey === `video-poster-${index}` ? "Enviando..." : "Capa do vídeo"}
-                                <input
-                                  accept="image/*"
-                                  disabled={status === "uploading"}
-                                  onChange={(e) => uploadVideoPoster(e, index)}
-                                  type="file"
-                                />
-                              </label>
-                            </div>
-                            <label>
-                              Título do vídeo
-                              <input
-                                value={video.label || ""}
-                                onChange={(e) => updateVideoItem(index, { label: e.target.value })}
-                                placeholder={`Video demo ${index + 1} de ${activeProject.title}`}
-                              />
-                            </label>
-                            <details className="admin-path">
-                              <summary>Editar caminhos manualmente</summary>
-                              <input
-                                value={video.src}
-                                onChange={(e) => updateVideoItem(index, { src: e.target.value })}
-                                placeholder="/projects/meu-projeto/demo.mp4"
-                              />
-                              <input
-                                value={video.poster || ""}
-                                onChange={(e) => updateVideoItem(index, { poster: e.target.value })}
-                                placeholder="/projects/meu-projeto/capa.png"
-                              />
-                            </details>
-                            <button className="admin-danger" onClick={() => removeVideoItem(index)} type="button">
-                              Remover vídeo
-                            </button>
-                          </section>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="admin-empty">
-                        <p>Nenhum vídeo cadastrado ainda.</p>
-                        <label className="admin-upload-button">
-                          Enviar primeiro vídeo
-                          <input
-                            accept="video/mp4,video/webm,video/quicktime"
-                            disabled={status === "uploading"}
-                            onChange={(e) => uploadVideo(e)}
-                            type="file"
-                          />
-                        </label>
-                      </div>
-                    )}
-                  </article>
                 </div>
               </div>
 
@@ -1435,10 +1074,14 @@ export default function AdminPage() {
               <div className="admin-card">
                 <div className="admin-card__head">
                   <p className="eyebrow">Conteúdo</p>
-                  <h2>Tecnologias e entregas</h2>
+                  <h2>Descrição do projeto (README)</h2>
                 </div>
                 <label>
-                  Tecnologias <span className="admin-hint">(uma por linha)</span>
+                  Visão geral
+                  <textarea value={activeProject.summary} onChange={(event) => updateProject(activeProject.id, { summary: event.target.value })} rows={4} />
+                </label>
+                <label>
+                  Tecnologias <span className="admin-hint">(uma por linha, usadas na busca dos projetos)</span>
                   <textarea
                     value={arrayToLines(activeProject.stack)}
                     onChange={(e) => updateProject(activeProject.id, { stack: linesToArray(e.target.value) })}
@@ -1453,223 +1096,6 @@ export default function AdminPage() {
                     rows={6}
                   />
                 </label>
-              </div>
-
-              {/* Gallery card */}
-              <div className="admin-card">
-                <div className="admin-card__head">
-                  <p className="eyebrow">Galeria</p>
-                  <h2>Prints do projeto</h2>
-                  <label className="admin-upload-button admin-card__action">
-                    {uploadingKey === "gallery-new" ? "Enviando..." : "+ Adicionar print"}
-                    <input accept="image/*" disabled={status === "uploading"} onChange={(e) => uploadGalleryImage(e)} type="file" />
-                  </label>
-                </div>
-
-                {activeProject.gallery.length ? (
-                  <div className="admin-gallery-editor">
-                    {activeProject.gallery.map((image, index) => (
-                      <article className="admin-gallery-item" key={`${image.src}-${index}`}>
-                        <div className="admin-gallery-thumb">
-                          {image.src ? (
-                            <img src={previewFor(image.src)} alt={image.alt || image.label || activeProject.title} />
-                          ) : (
-                            <span>Sem imagem</span>
-                          )}
-                        </div>
-                        <label className="admin-upload-button admin-upload-button--ghost">
-                          {uploadingKey === `gallery-${index}` ? "Enviando..." : "Trocar imagem"}
-                          <input accept="image/*" disabled={status === "uploading"} onChange={(e) => uploadGalleryImage(e, index)} type="file" />
-                        </label>
-                        <label>
-                          Legenda
-                          <input
-                            value={image.label || ""}
-                            onChange={(e) => updateGalleryItem(index, { label: e.target.value })}
-                          />
-                        </label>
-                        <label>
-                          Texto alternativo
-                          <input
-                            value={image.alt || ""}
-                            onChange={(e) => updateGalleryItem(index, { alt: e.target.value })}
-                          />
-                        </label>
-                        <details className="admin-path">
-                          <summary>Editar caminho manualmente</summary>
-                          <input
-                            value={image.src}
-                            onChange={(e) => updateGalleryItem(index, { src: e.target.value })}
-                          />
-                        </details>
-                        <button className="admin-danger" onClick={() => removeGalleryItem(index)} type="button">
-                          Remover print
-                        </button>
-                      </article>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="admin-empty">
-                    <p>Nenhum print cadastrado ainda.</p>
-                    <label className="admin-upload-button">
-                      Enviar primeiro print
-                      <input accept="image/*" disabled={status === "uploading"} onChange={(e) => uploadGalleryImage(e)} type="file" />
-                    </label>
-                  </div>
-                )}
-              </div>
-
-              {/* Device views card */}
-              <div className="admin-card">
-                <div className="admin-card__head">
-                  <p className="eyebrow">Dispositivos</p>
-                  <h2>Tablet e Mobile</h2>
-                </div>
-                <p className="admin-card__desc">
-                  Prints e vídeos opcionais por tipo de tela. Aparecem com abas na galeria do modal do projeto.
-                </p>
-
-                <div className="admin-device-views">
-                  {(["tablet", "mobile"] as const).map((device) => {
-                    const dv = getDeviceView(device);
-                    const deviceLabel = device === "tablet" ? "Tablet" : "Mobile";
-
-                    return (
-                      <div className={`admin-device-view${dv ? " is-active" : ""}`} key={device}>
-                        <div className="admin-device-view__header">
-                          <div>
-                            <strong>{deviceLabel}</strong>
-                            <span>
-                              {dv
-                                ? `${dv.images.length} print(s)${dv.videos?.length ? ` · ${dv.videos.length} vídeo(s)` : ""}`
-                                : "Não configurado"}
-                            </span>
-                          </div>
-                          {dv ? (
-                            <button
-                              className="admin-danger admin-danger--small"
-                              onClick={() => removeDeviceView(device)}
-                              type="button"
-                            >
-                              Remover {deviceLabel}
-                            </button>
-                          ) : (
-                            <button
-                              className="admin-inline"
-                              onClick={() => addDeviceView(device)}
-                              type="button"
-                            >
-                              + Adicionar {deviceLabel}
-                            </button>
-                          )}
-                        </div>
-
-                        {dv && (
-                          <div className="admin-device-view__body">
-                            <div className="admin-device-view__actions">
-                              <label className="admin-upload-button">
-                                {uploadingKey === `dv-${device}-img-new` ? "Enviando..." : `+ Print de ${deviceLabel}`}
-                                <input
-                                  accept="image/*"
-                                  disabled={status === "uploading"}
-                                  onChange={(e) => uploadDeviceImage(e, device)}
-                                  type="file"
-                                />
-                              </label>
-                              <label className="admin-upload-button admin-upload-button--ghost">
-                                {uploadingKey === `dv-${device}-vid-new` ? "Enviando..." : `+ Vídeo de ${deviceLabel}`}
-                                <input
-                                  accept="video/mp4,video/webm,video/quicktime"
-                                  disabled={status === "uploading"}
-                                  onChange={(e) => uploadDeviceVideo(e, device)}
-                                  type="file"
-                                />
-                              </label>
-                            </div>
-
-                            {dv.images.length > 0 && (
-                              <div className="admin-gallery-editor">
-                                {dv.images.map((image, index) => (
-                                  <article className="admin-gallery-item" key={`${image.src}-${index}`}>
-                                    <div className="admin-gallery-thumb">
-                                      {image.src ? (
-                                        <img src={previewFor(image.src)} alt={image.alt || ""} />
-                                      ) : (
-                                        <span>Sem imagem</span>
-                                      )}
-                                    </div>
-                                    <label className="admin-upload-button admin-upload-button--ghost">
-                                      {uploadingKey === `dv-${device}-img-${index}` ? "Enviando..." : "Trocar"}
-                                      <input
-                                        accept="image/*"
-                                        disabled={status === "uploading"}
-                                        onChange={(e) => uploadDeviceImage(e, device, index)}
-                                        type="file"
-                                      />
-                                    </label>
-                                    <label>
-                                      Legenda
-                                      <input
-                                        value={image.label || ""}
-                                        onChange={(e) => updateDeviceViewImage(device, index, { label: e.target.value })}
-                                      />
-                                    </label>
-                                    <button
-                                      className="admin-danger"
-                                      onClick={() => removeDeviceViewImage(device, index)}
-                                      type="button"
-                                    >
-                                      Remover
-                                    </button>
-                                  </article>
-                                ))}
-                              </div>
-                            )}
-
-                            {dv.videos && dv.videos.length > 0 && (
-                              <div className="admin-video-list" style={{ marginTop: "16px" }}>
-                                {dv.videos.map((video, index) => (
-                                  <section className="admin-video-item" key={`${video.src}-${index}`}>
-                                    <div className="admin-media-preview admin-media-preview--video">
-                                      <video controls preload="metadata" poster={previewFor(video.poster)}>
-                                        <source src={previewFor(video.src)} />
-                                      </video>
-                                    </div>
-                                    <label>
-                                      Título do vídeo
-                                      <input
-                                        value={video.label || ""}
-                                        onChange={(e) => updateDeviceViewVideo(device, index, { label: e.target.value })}
-                                      />
-                                    </label>
-                                    <div className="admin-media-actions">
-                                      <label className="admin-upload-button admin-upload-button--ghost">
-                                        {uploadingKey === `dv-${device}-vid-${index}` ? "Enviando..." : "Trocar vídeo"}
-                                        <input
-                                          accept="video/mp4,video/webm,video/quicktime"
-                                          disabled={status === "uploading"}
-                                          onChange={(e) => uploadDeviceVideo(e, device, index)}
-                                          type="file"
-                                        />
-                                      </label>
-                                    </div>
-                                    <button
-                                      className="admin-danger"
-                                      onClick={() => removeDeviceViewVideo(device, index)}
-                                      type="button"
-                                    >
-                                      Remover vídeo
-                                    </button>
-                                  </section>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
               </div>
 
               <button
@@ -1888,26 +1314,6 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* ── Technologies tab ─────────────────────────────────────────────────── */}
-      {activeTab === "technologies" ? (
-        <section className="admin-form">
-          <div className="admin-card">
-            <div className="admin-card__head">
-              <p className="eyebrow">Tecnologias</p>
-              <h2>Lista de tecnologias</h2>
-            </div>
-            <label>
-              Tecnologias cadastradas <span className="admin-hint">(uma por linha)</span>
-              <textarea
-                value={arrayToLines(data.technologies)}
-                onChange={(e) => setData((cur) => ({ ...cur, technologies: linesToArray(e.target.value) }))}
-                rows={16}
-              />
-            </label>
           </div>
         </section>
       ) : null}

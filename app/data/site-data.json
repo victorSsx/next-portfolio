@@ -2264,6 +2264,7 @@
         }
       ],
       "link": "https://stately-peony-ce7eb9.netlify.app/",
+      "embedPreview": false,
       "i18n": {
         "en": {
           "title": "BVL Livros — Literary portal and e-book showcase",

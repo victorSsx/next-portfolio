@@ -183,6 +183,7 @@ const normalizeSiteData = (data: Partial<SiteData>): SiteData => ({
             videos,
             ...(normalizedDeviceViews.length > 0 ? { deviceViews: normalizedDeviceViews } : {}),
             ...(project.link ? { link: String(project.link).trim() } : {}),
+            ...(project.embedPreview === false ? { embedPreview: false } : {}),
             ...(Array.isArray(project.tags) && project.tags.length
               ? { tags: project.tags.map((tag) => String(tag).trim()).filter(Boolean) }
               : {}),

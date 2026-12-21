@@ -68,6 +68,7 @@ export type Project = {
   videos?: ProjectVideo[];
   deviceViews?: DeviceView[];
   link?: string;
+  embedPreview?: boolean;
   tags?: string[];
   i18n?: ContentI18n;
 };
