@@ -3354,6 +3354,31 @@ body:has(.vitrine-page dialog[open]) {
   margin-bottom: 22px;
 }
 
+.section.budget--optional {
+  padding-block: clamp(24px, 4vw, 48px);
+}
+
+.budget-disclosure > summary {
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+  color: var(--white);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.budget-disclosure > summary::marker {
+  color: var(--gold);
+}
+
+.budget-disclosure > summary:hover,
+.budget-disclosure > summary:focus-visible {
+  color: var(--gold-strong);
+}
+
+.budget-disclosure > .budget-layout {
+  margin-top: 24px;
+}
+
 .budget-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(330px, 420px);
@@ -7787,341 +7812,6 @@ body:has(.vitrine-page dialog[open]) {
   border-radius: 50%;
 }
 
-/* CTA button below carousel */
-.testimonials-cta {
-  margin-top: 44px;
-  text-align: center;
-}
-
-.testimonials-cta__offer {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 520px;
-  margin: 0 auto 16px;
-  padding: 10px 16px;
-  border: 1px solid rgba(199, 164, 71, 0.28);
-  border-radius: 999px;
-  background: rgba(199, 164, 71, 0.07);
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: rgba(245, 242, 236, 0.82);
-}
-
-@media (max-width: 600px) {
-  .testimonials-cta__offer {
-    border-radius: 14px;
-  }
-}
-
-/* ── Testimonial submission form modal ───────────────────────────────────── */
-
-.tform-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 1000;
-}
-
-.tform {
-  position: relative;
-  background: #18181a;
-  border: 1px solid rgba(245, 242, 236, 0.12);
-  border-radius: 20px;
-  padding: 40px 36px 36px;
-  width: 100%;
-  max-width: 460px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 32px 64px rgba(0, 0, 0, 0.5);
-}
-
-.tform__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: none;
-  border: none;
-  color: rgba(245, 242, 236, 0.4);
-  font-size: 1rem;
-  cursor: pointer;
-  padding: 6px;
-  line-height: 1;
-  transition: color 0.15s;
-}
-.tform__close:hover { color: var(--white); }
-
-.tform__progress {
-  display: flex;
-  gap: 6px;
-  justify-content: center;
-  margin-bottom: 28px;
-}
-
-.tform__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(245, 242, 236, 0.15);
-  transition: background 0.2s;
-}
-.tform__dot.is-on { background: var(--gold); }
-
-.tform__step {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.tform__title {
-  font-size: 1.3rem;
-  font-weight: 680;
-  color: var(--white);
-  margin: 0;
-}
-
-.tform__sub {
-  font-size: 0.875rem;
-  color: rgba(245, 242, 236, 0.55);
-  margin: -10px 0 0;
-  line-height: 1.5;
-}
-
-/* Avatar upload */
-.tform__avatar-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.tform__avatar-btn {
-  position: relative;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  border: 2px dashed rgba(199, 164, 71, 0.35);
-  background: rgba(199, 164, 71, 0.06);
-  cursor: pointer;
-  overflow: hidden;
-  transition: border-color 0.2s, background 0.2s;
-  padding: 0;
-}
-.tform__avatar-btn:hover {
-  border-color: var(--gold);
-  background: rgba(199, 164, 71, 0.1);
-}
-
-.tform__avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  display: block;
-}
-
-.tform__avatar-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  color: rgba(199, 164, 71, 0.5);
-}
-.tform__avatar-placeholder svg {
-  width: 36px;
-  height: 36px;
-}
-
-.tform__avatar-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.15s;
-  border-radius: 50%;
-}
-.tform__avatar-overlay svg { width: 22px; height: 22px; }
-.tform__avatar-btn:hover .tform__avatar-overlay { opacity: 1; }
-
-.tform__avatar-hint {
-  font-size: 0.75rem;
-  color: rgba(245, 242, 236, 0.35);
-}
-
-.tform__file-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Form labels + inputs */
-.tform__label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: rgba(245, 242, 236, 0.7);
-  letter-spacing: 0.02em;
-}
-.tform__label input,
-.tform__label textarea {
-  background: rgba(245, 242, 236, 0.05);
-  border: 1px solid rgba(245, 242, 236, 0.12);
-  border-radius: 10px;
-  color: var(--white);
-  font-size: 0.9rem;
-  padding: 10px 14px;
-  transition: border-color 0.15s;
-  width: 100%;
-  outline: none;
-}
-.tform__label input:focus,
-.tform__label textarea:focus {
-  border-color: rgba(199, 164, 71, 0.5);
-}
-.tform__label textarea { resize: vertical; }
-
-.tform__label select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  width: 100%;
-  padding: 11px 42px 11px 14px;
-  color: var(--white);
-  font-size: 0.9rem;
-  font-family: inherit;
-  cursor: pointer;
-  outline: none;
-  border: 1px solid rgba(245, 242, 236, 0.12);
-  border-radius: 10px;
-  background-color: rgba(245, 242, 236, 0.05);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c7a447' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
-}
-
-.tform__label select:hover {
-  background-color: rgba(245, 242, 236, 0.08);
-}
-
-.tform__label select:focus {
-  border-color: rgba(199, 164, 71, 0.55);
-  box-shadow: 0 0 0 3px rgba(199, 164, 71, 0.14);
-}
-
-.tform__label select option {
-  background: #141210;
-  color: var(--white);
-}
-
-.tform__required { color: var(--gold); }
-
-.tform__row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-/* Star rating row */
-.tform__rating {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.tform__rating-label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: rgba(245, 242, 236, 0.7);
-  white-space: nowrap;
-}
-
-.star-picker {
-  display: flex;
-  gap: 4px;
-}
-
-.star-picker__btn {
-  background: none;
-  border: none;
-  font-size: 1.6rem;
-  cursor: pointer;
-  color: rgba(245, 242, 236, 0.2);
-  padding: 0;
-  line-height: 1;
-  transition: color 0.1s, transform 0.1s;
-}
-.star-picker__btn.is-on { color: var(--gold); }
-.star-picker__btn:hover { transform: scale(1.15); }
-
-/* Error */
-.tform__error {
-  font-size: 0.83rem;
-  color: #f87171;
-  margin: 0;
-  padding: 10px 14px;
-  background: rgba(248, 113, 113, 0.08);
-  border-radius: 8px;
-  border: 1px solid rgba(248, 113, 113, 0.2);
-}
-
-/* Actions row (back + send) */
-.tform__actions {
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-}
-
-.tform__next-btn { width: 100%; }
-
-/* Success screen */
-.tform__success {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 14px;
-  padding: 16px 0 8px;
-}
-
-.tform__success-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: rgba(74, 222, 128, 0.12);
-  border: 1px solid rgba(74, 222, 128, 0.3);
-  color: #4ade80;
-  font-size: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tform__success h3 {
-  font-size: 1.2rem;
-  color: var(--white);
-  margin: 0;
-}
-
-.tform__success p {
-  font-size: 0.9rem;
-  color: rgba(245, 242, 236, 0.65);
-  margin: 0;
-}
-
 /* ── FAQ accordion ────────────────────────────────────────────────────────── */
 
 .faq-list {
@@ -8194,3 +7884,101 @@ body:has(.vitrine-page dialog[open]) {
   margin: 0;
 }
 
+
+.hero .topbar {
+  grid-template-columns: auto 1fr;
+}
+
+.hero .topbar__links {
+  justify-self: end;
+}
+
+/* Portrait and its decorative layers move independently of the hero content. */
+.hero__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero__scene .hero__image {
+  object-position: 63% top;
+  transform: translate3d(var(--hero-x, 0px), var(--hero-y, 0px), 0) scale(1.035);
+  transform-origin: center bottom;
+  transition: transform 180ms ease-out;
+}
+
+.hero__scene .hero__shade {
+  z-index: 0;
+  background:
+    linear-gradient(90deg, #080909 0%, rgba(8, 9, 9, .85) 23%, transparent 55%),
+    linear-gradient(180deg, rgba(8, 9, 9, .3), transparent 24%, transparent 70%, #080909);
+}
+
+.hero__code {
+  position: absolute;
+  inset: 0;
+  color: #ffcf75;
+  transform: translate3d(var(--code-x, 0px), var(--code-y, 0px), 0);
+  transition: transform 220ms ease-out;
+}
+
+.hero__code code {
+  position: absolute;
+  font: 500 clamp(11px, 1.05vw, 16px) ui-monospace, Consolas, monospace;
+  text-shadow: 0 0 12px #ab671c;
+  outline: 1px solid rgba(255, 207, 117, .3);
+  background: rgba(8, 9, 9, .68);
+  border-radius: 4px;
+  padding: .45em .65em;
+  animation: hero-code-drift 7s ease-in-out infinite alternate;
+}
+
+.hero__code code:nth-child(1) { top: 20%; left: 39%; }
+.hero__code code:nth-child(2) { top: 13%; right: 7%; animation-delay: -3s; }
+.hero__code code:nth-child(3) { bottom: 15%; left: 40%; animation-delay: -5s; }
+.hero__code code:nth-child(4) { bottom: 24%; right: 5%; animation-delay: -2s; }
+
+@keyframes hero-code-drift {
+  from { opacity: .48; transform: translateY(0); }
+  to { opacity: .9; transform: translateY(-12px); }
+}
+
+@media (max-width: 720px) {
+  .hero {
+    min-height: 680px;
+  }
+
+  .hero__scene .hero__image {
+    height: 77%;
+    object-position: 64% top;
+  }
+
+  .hero__scene .hero__shade {
+    background: linear-gradient(180deg, rgba(8, 9, 9, .35), transparent 20%, transparent 36%, rgba(8, 9, 9, .92) 70%, #080909 83%);
+  }
+
+  .hero__content {
+    margin-top: clamp(230px, 65vw, 310px);
+  }
+
+  .hero__code code:nth-child(1) { top: 17%; left: 5%; }
+  .hero__code code:nth-child(2) { top: 12%; right: 4%; }
+  .hero__code code:nth-child(3) { top: 40%; right: 4%; bottom: auto; left: auto; }
+  .hero__code code:nth-child(4) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__scene .hero__image,
+  .hero__code {
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+
+  .hero__code code {
+    animation: none;
+    opacity: .68;
+  }
+}

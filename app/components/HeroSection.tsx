@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/LanguageContext";
-import { siteData } from "../lib/site-data";
 import type { Language } from "../lib/translations";
 
 const CUSTOM_LOGO_PATH: string | null = "/images/logo-victor-ai-transparent.png";
+
+const CODE_FRAGMENTS = ["<main>", "const app = () => {", "await render()", "</>"];
 
 const LANG_OPTIONS: { lang: Language; code: string; label: string }[] = [
   { lang: "pt", code: "PT", label: "Português" },
@@ -20,9 +21,61 @@ export function HeroSection() {
   );
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
-  const availability = siteData.availability ?? "available";
   const currentCode = LANG_OPTIONS.find((o) => o.lang === lang)?.code ?? "PT";
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+
+    const paint = () => {
+      frame = 0;
+      if (reducedMotion.matches) return;
+      const scroll = Math.min(Math.max(window.scrollY, 0), hero.offsetHeight);
+      hero.style.setProperty("--hero-x", `${x * 10}px`);
+      hero.style.setProperty("--hero-y", `${y * 8 + scroll * 0.06}px`);
+      hero.style.setProperty("--code-x", `${x * -18}px`);
+      hero.style.setProperty("--code-y", `${y * -12 - scroll * 0.04}px`);
+    };
+
+    const schedulePaint = () => {
+      if (!frame && !reducedMotion.matches) frame = requestAnimationFrame(paint);
+    };
+
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || reducedMotion.matches) return;
+      const bounds = hero.getBoundingClientRect();
+      x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      schedulePaint();
+    };
+
+    const resetPointer = () => {
+      x = 0;
+      y = 0;
+      schedulePaint();
+    };
+
+    hero.addEventListener("pointermove", move, { passive: true });
+    hero.addEventListener("pointerleave", resetPointer);
+    window.addEventListener("scroll", schedulePaint, { passive: true });
+    reducedMotion.addEventListener("change", resetPointer);
+    schedulePaint();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      hero.removeEventListener("pointermove", move);
+      hero.removeEventListener("pointerleave", resetPointer);
+      window.removeEventListener("scroll", schedulePaint);
+      reducedMotion.removeEventListener("change", resetPointer);
+    };
+  }, []);
 
   useEffect(() => {
     if (!langOpen) return;
@@ -36,9 +89,19 @@ export function HeroSection() {
   }, [langOpen]);
 
   return (
-    <section className="hero" id="inicio">
-      <img className="hero__image" src="/images/victor-hero.png" alt="Retrato estilizado de Victor" />
-      <div className="hero__shade" />
+    <section className="hero" id="inicio" ref={heroRef}>
+      <div className="hero__scene">
+        <img
+          className="hero__image"
+          src="/images/victor-hero-duplo.webp"
+          alt="Retrato duplo de Victor em preto e dourado"
+          fetchPriority="high"
+        />
+        <div className="hero__shade" />
+        <div className="hero__code" aria-hidden="true">
+          {CODE_FRAGMENTS.map((fragment) => <code key={fragment}>{fragment}</code>)}
+        </div>
+      </div>
 
       <nav className="topbar" aria-label="Navegação principal">
         <a className="brand-mark" href="#inicio" aria-label="Voltar ao início">
@@ -92,15 +155,9 @@ export function HeroSection() {
           )}
         </a>
 
-        <div className={`availability availability--${availability}`}>
-          <span aria-hidden="true" />
-          {t.hero.availabilityLabels[availability]}
-        </div>
-
         <div className="topbar__links">
           <a href="#projetos">{t.nav.projects}</a>
           <a href="#orcamento">{t.nav.budget}</a>
-          <a href="#contato">{t.nav.contact}</a>
 
           <div className="lang-dropdown" ref={langRef}>
             <button
@@ -147,15 +204,6 @@ export function HeroSection() {
         <p className="hero__lead">
           {t.hero.lead}
         </p>
-        <div className="hero__actions">
-          <a className="button button--primary" href="#projetos">
-            {t.hero.ctaProjects} <span aria-hidden="true">-&gt;</span>
-          </a>
-          <a className="button button--ghost" href="#orcamento">
-            {t.hero.ctaBudget}
-          </a>
-        </div>
-        <p className="hero__guarantee">{t.hero.guarantee}</p>
       </div>
     </section>
   );

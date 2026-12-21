@@ -3,13 +3,9 @@ export type Language = "pt" | "en" | "es";
 export type Translations = {
   nav: { projects: string; budget: string; process: string; contact: string };
   hero: {
-    availabilityLabels: { available: string; busy: string; unavailable: string };
     greeting: string;
     role: string;
     lead: string;
-    guarantee: string;
-    ctaProjects: string;
-    ctaBudget: string;
   };
   projects: {
     eyebrow: string;
@@ -35,6 +31,7 @@ export type Translations = {
     };
   };
   budget: {
+    consultPrices: string;
     channel: {
       eyebrow: string;
       title: string;
@@ -47,7 +44,6 @@ export type Translations = {
     lead: string;
     change: string;
     allCategory: string;
-    packagesTab: string;
     add: string;
     addMore: string;
     selected: string;
@@ -75,11 +71,7 @@ export type Translations = {
     copyClipboard: string;
     couldNotCopyShort: string;
     panelAriaLabel: string;
-    addPackage: string;
-    packageAdded: string;
-    packageSavings: string;
     packageIncludes: string;
-    packageDiscount: string;
     hosting: {
       title: string;
       hint: string;
@@ -91,14 +83,6 @@ export type Translations = {
       included: string;
       annualLabel: string;
       perYear: string;
-    };
-    coupon: {
-      label: string;
-      placeholder: string;
-      apply: string;
-      applied: string;
-      invalid: string;
-      lineLabel: string;
     };
     payment: {
       title: string;
@@ -118,35 +102,7 @@ export type Translations = {
     title: string;
     lead: string;
     projectTag: string;
-    reviewOffer: string;
     workana: { label: string; reviewsSuffix: string; linkLabel: string };
-    form: {
-      submitBtn: string;
-      step1Title: string;
-      step1Subtitle: string;
-      photoLabel: string;
-      photoHint: string;
-      nameLabel: string;
-      namePlaceholder: string;
-      roleLabel: string;
-      rolePlaceholder: string;
-      companyLabel: string;
-      companyPlaceholder: string;
-      nextBtn: string;
-      step2Title: string;
-      step2Subtitle: string;
-      ratingLabel: string;
-      textLabel: string;
-      textPlaceholder: string;
-      sendBtn: string;
-      sendingBtn: string;
-      successTitle: string;
-      successText: string;
-      closeBtn: string;
-      backBtn: string;
-      projectLabel: string;
-      projectNone: string;
-    };
   };
   process: {
     eyebrow: string;
@@ -188,17 +144,9 @@ export const translations: Record<Language, Translations> = {
   pt: {
     nav: { projects: "Projetos", budget: "Orçamento", process: "Processo", contact: "Contato" },
     hero: {
-      availabilityLabels: {
-        available: "Disponível para novos projetos",
-        busy: "Trabalhando em projetos",
-        unavailable: "Indisponível para projetos",
-      },
       greeting: "Olá, eu sou",
       role: "Desenvolvedor Freelancer",
-      lead: "Crio sites, landing pages e lojas que carregam rápido e transformam visitantes em clientes — entregues no prazo combinado e com acompanhamento depois do ar.",
-      guarantee: "7 dias de ajustes grátis · Comunicação direta · Entrega no prazo",
-      ctaProjects: "Ver projetos",
-      ctaBudget: "Montar orçamento",
+      lead: "Portfólio de sites, landing pages, lojas virtuais e aplicações web.",
     },
     projects: {
       eyebrow: "Portfólio de projetos",
@@ -228,6 +176,7 @@ export const translations: Record<Language, Translations> = {
       },
     },
     budget: {
+      consultPrices: "Consultar preços dos serviços",
       channel: {
         eyebrow: "Antes de começar",
         title: "De onde você veio?",
@@ -253,7 +202,6 @@ export const translations: Record<Language, Translations> = {
       lead: "Serviços de sites, SEO, performance e suporte com explicação direta para clientes.",
       change: "Mudar",
       allCategory: "Todos",
-      packagesTab: "Pacotes",
       add: "Adicionar",
       addMore: "Adicionar mais",
       selected: "Selecionado",
@@ -281,14 +229,10 @@ export const translations: Record<Language, Translations> = {
       copyClipboard: "Mensagem copiada para colar no chat.",
       couldNotCopyShort: "Não consegui copiar automaticamente. Selecione o texto e copie manualmente.",
       panelAriaLabel: "Resumo do orçamento",
-      addPackage: "Usar este pacote",
-      packageAdded: "Adicionado ao orçamento!",
-      packageSavings: "Economize",
       packageIncludes: "O que inclui",
-      packageDiscount: "Desconto de pacote",
       hosting: {
         title: "Domínio e hospedagem",
-        hint: "Onde seu site fica no ar. A mão de obra é grátis junto com um site, loja ou pacote.",
+        hint: "Onde seu site fica no ar. A mão de obra é grátis junto com um site ou loja.",
         have: "Já tenho domínio e hospedagem",
         help: "Tenho, mas preciso de ajuda para configurar",
         acquireClient: "Preciso adquirir — eu compro, você configura",
@@ -297,14 +241,6 @@ export const translations: Record<Language, Translations> = {
         included: "incluso",
         annualLabel: "Domínio + hospedagem (pago ao provedor)",
         perYear: "/ano",
-      },
-      coupon: {
-        label: "Cupom de desconto",
-        placeholder: "Ex: OBRIGADO-7K2P",
-        apply: "Aplicar",
-        applied: "Cupom aplicado!",
-        invalid: "Cupom inválido",
-        lineLabel: "Desconto do cupom",
       },
       payment: {
         title: "Pronto para começar?",
@@ -331,35 +267,7 @@ export const translations: Record<Language, Translations> = {
       title: "O que clientes dizem",
       lead: "Resultados reais de quem confiou no trabalho.",
       projectTag: "Projeto",
-      reviewOffer: "Foi meu cliente? Deixe um depoimento e ganhe 10% de desconto no próximo projeto.",
       workana: { label: "Avaliação máxima na Workana", reviewsSuffix: "avaliações", linkLabel: "Ver perfil na Workana" },
-      form: {
-        submitBtn: "Deixar um depoimento",
-        step1Title: "Quem é você?",
-        step1Subtitle: "Sua identificação aparecerá junto ao depoimento.",
-        photoLabel: "Adicionar foto",
-        photoHint: "Foto opcional",
-        nameLabel: "Nome completo",
-        namePlaceholder: "Seu nome completo",
-        roleLabel: "Cargo",
-        rolePlaceholder: "Ex: Empreendedor, Designer...",
-        companyLabel: "Empresa",
-        companyPlaceholder: "Ex: Minha Empresa (opcional)",
-        nextBtn: "Próximo →",
-        step2Title: "Seu depoimento",
-        step2Subtitle: "Conte como foi a experiência de trabalhar comigo.",
-        ratingLabel: "Avaliação",
-        textLabel: "Depoimento",
-        textPlaceholder: "Descreva sua experiência...",
-        sendBtn: "Enviar depoimento",
-        sendingBtn: "Enviando...",
-        successTitle: "Depoimento enviado!",
-        successText: "Obrigado! Vou revisar e publicar em breve.",
-        closeBtn: "Fechar",
-        backBtn: "← Voltar",
-        projectLabel: "Qual projeto fizemos pra você? (opcional)",
-        projectNone: "Nenhum / depoimento geral",
-      },
     },
     process: {
       eyebrow: "Como eu construo",
@@ -408,7 +316,7 @@ export const translations: Record<Language, Translations> = {
         { title: "Meus projetos", text: "Projetos reais que entreguei. Clique em qualquer um pra ver telas, tecnologias e detalhes." },
         { title: "Ferramentas grátis", text: "Sistemas que criei e liberei de graça pra você usar — sem cadastro." },
         { title: "Monte seu orçamento", text: "Escolha serviços ou um pacote e veja o preço na hora, sem compromisso. Depois é só copiar e me chamar." },
-        { title: "Depoimentos", text: "Veja o que os clientes dizem. Foi meu cliente? Deixe um depoimento e ganhe 10% no próximo projeto." },
+        { title: "Depoimentos", text: "Veja o que os clientes dizem." },
         { title: "Vamos conversar", text: "Pronto pra começar? Me chame por aqui e a gente tira sua ideia do papel." },
       ],
     },
@@ -416,17 +324,9 @@ export const translations: Record<Language, Translations> = {
   en: {
     nav: { projects: "Projects", budget: "Quote", process: "Process", contact: "Contact" },
     hero: {
-      availabilityLabels: {
-        available: "Available for new projects",
-        busy: "Working on a project",
-        unavailable: "Not available for projects",
-      },
       greeting: "Hi, I'm",
       role: "Freelance Developer",
-      lead: "I build websites, landing pages and online stores that load fast and turn visitors into customers — delivered on the agreed deadline, with support after launch.",
-      guarantee: "7 days of free tweaks · Direct communication · Delivered on time",
-      ctaProjects: "View projects",
-      ctaBudget: "Build a quote",
+      lead: "A portfolio of websites, landing pages, online stores and web applications.",
     },
     projects: {
       eyebrow: "Project portfolio",
@@ -456,6 +356,7 @@ export const translations: Record<Language, Translations> = {
       },
     },
     budget: {
+      consultPrices: "Browse service prices",
       channel: {
         eyebrow: "Before we start",
         title: "Where did you come from?",
@@ -481,7 +382,6 @@ export const translations: Record<Language, Translations> = {
       lead: "Website, SEO, performance and support services — with clear explanations.",
       change: "Change",
       allCategory: "All",
-      packagesTab: "Packages",
       add: "Add",
       addMore: "Add more",
       selected: "Selected",
@@ -509,14 +409,10 @@ export const translations: Record<Language, Translations> = {
       copyClipboard: "Message copied to clipboard.",
       couldNotCopyShort: "Could not copy automatically. Select the text and copy manually.",
       panelAriaLabel: "Budget summary",
-      addPackage: "Use this package",
-      packageAdded: "Added to quote!",
-      packageSavings: "Save",
       packageIncludes: "What's included",
-      packageDiscount: "Package discount",
       hosting: {
         title: "Domain & hosting",
-        hint: "Where your site lives online. Setup labor is free with a site, store or package.",
+        hint: "Where your site lives online. Setup labor is free with a site or store.",
         have: "I already have domain & hosting",
         help: "I have it, but need help setting it up",
         acquireClient: "I need to get it — I buy, you configure",
@@ -525,14 +421,6 @@ export const translations: Record<Language, Translations> = {
         included: "included",
         annualLabel: "Domain + hosting (paid to provider)",
         perYear: "/yr",
-      },
-      coupon: {
-        label: "Discount coupon",
-        placeholder: "e.g. OBRIGADO-7K2P",
-        apply: "Apply",
-        applied: "Coupon applied!",
-        invalid: "Invalid coupon",
-        lineLabel: "Coupon discount",
       },
       payment: {
         title: "Ready to start?",
@@ -559,35 +447,7 @@ export const translations: Record<Language, Translations> = {
       title: "What clients say",
       lead: "Real results from those who trusted the work.",
       projectTag: "Project",
-      reviewOffer: "Were you my client? Leave a testimonial and get 10% off your next project.",
       workana: { label: "Top rating on Workana", reviewsSuffix: "reviews", linkLabel: "View Workana profile" },
-      form: {
-        submitBtn: "Leave a testimonial",
-        step1Title: "Who are you?",
-        step1Subtitle: "Your identification will appear alongside the testimonial.",
-        photoLabel: "Add photo",
-        photoHint: "Optional photo",
-        nameLabel: "Full name",
-        namePlaceholder: "Your full name",
-        roleLabel: "Role",
-        rolePlaceholder: "e.g. Entrepreneur, Designer...",
-        companyLabel: "Company",
-        companyPlaceholder: "e.g. My Company (optional)",
-        nextBtn: "Next →",
-        step2Title: "Your testimonial",
-        step2Subtitle: "Tell me about your experience working with me.",
-        ratingLabel: "Rating",
-        textLabel: "Testimonial",
-        textPlaceholder: "Describe your experience...",
-        sendBtn: "Send testimonial",
-        sendingBtn: "Sending...",
-        successTitle: "Testimonial sent!",
-        successText: "Thank you! I'll review and publish it soon.",
-        closeBtn: "Close",
-        backBtn: "← Back",
-        projectLabel: "Which project did we do for you? (optional)",
-        projectNone: "None / general feedback",
-      },
     },
     process: {
       eyebrow: "How I build",
@@ -636,7 +496,7 @@ export const translations: Record<Language, Translations> = {
         { title: "My projects", text: "Real projects I delivered. Click any to see screens, tech and details." },
         { title: "Free tools", text: "Systems I built and released for free — no signup required." },
         { title: "Build your quote", text: "Pick services or a package and see the price instantly, no strings attached. Then just copy and message me." },
-        { title: "Testimonials", text: "See what clients say. Were you my client? Leave a testimonial and get 10% off your next project." },
+        { title: "Testimonials", text: "See what clients say." },
         { title: "Let's talk", text: "Ready to start? Reach out here and let's bring your idea to life." },
       ],
     },
@@ -644,17 +504,9 @@ export const translations: Record<Language, Translations> = {
   es: {
     nav: { projects: "Proyectos", budget: "Presupuesto", process: "Proceso", contact: "Contacto" },
     hero: {
-      availabilityLabels: {
-        available: "Disponible para nuevos proyectos",
-        busy: "Trabajando en proyectos",
-        unavailable: "No disponible para proyectos",
-      },
       greeting: "Hola, soy",
       role: "Desarrollador Freelance",
-      lead: "Creo sitios web, landing pages y tiendas que cargan rápido y convierten visitantes en clientes — entregados en el plazo acordado y con soporte después del lanzamiento.",
-      guarantee: "7 días de ajustes gratis · Comunicación directa · Entrega a tiempo",
-      ctaProjects: "Ver proyectos",
-      ctaBudget: "Armar presupuesto",
+      lead: "Portafolio de sitios web, páginas de aterrizaje, tiendas en línea y aplicaciones web.",
     },
     projects: {
       eyebrow: "Portafolio de proyectos",
@@ -684,6 +536,7 @@ export const translations: Record<Language, Translations> = {
       },
     },
     budget: {
+      consultPrices: "Consultar precios de los servicios",
       channel: {
         eyebrow: "Antes de empezar",
         title: "¿Cómo me encontraste?",
@@ -709,7 +562,6 @@ export const translations: Record<Language, Translations> = {
       lead: "Servicios de sitios web, SEO, rendimiento y soporte — con explicaciones claras.",
       change: "Cambiar",
       allCategory: "Todos",
-      packagesTab: "Paquetes",
       add: "Agregar",
       addMore: "Agregar más",
       selected: "Seleccionado",
@@ -737,14 +589,10 @@ export const translations: Record<Language, Translations> = {
       copyClipboard: "Mensaje copiado al portapapeles.",
       couldNotCopyShort: "No pude copiar automáticamente. Selecciona el texto y cópialo manualmente.",
       panelAriaLabel: "Resumen del presupuesto",
-      addPackage: "Usar este paquete",
-      packageAdded: "¡Agregado al presupuesto!",
-      packageSavings: "Ahorra",
       packageIncludes: "Qué incluye",
-      packageDiscount: "Descuento de paquete",
       hosting: {
         title: "Dominio y hosting",
-        hint: "Donde vive tu sitio. La mano de obra es gratis junto con un sitio, tienda o paquete.",
+        hint: "Donde vive tu sitio. La mano de obra es gratis junto con un sitio o tienda.",
         have: "Ya tengo dominio y hosting",
         help: "Lo tengo, pero necesito ayuda para configurar",
         acquireClient: "Necesito adquirirlo — yo compro, tú configuras",
@@ -753,14 +601,6 @@ export const translations: Record<Language, Translations> = {
         included: "incluido",
         annualLabel: "Dominio + hosting (pagado al proveedor)",
         perYear: "/año",
-      },
-      coupon: {
-        label: "Cupón de descuento",
-        placeholder: "Ej: OBRIGADO-7K2P",
-        apply: "Aplicar",
-        applied: "¡Cupón aplicado!",
-        invalid: "Cupón inválido",
-        lineLabel: "Descuento del cupón",
       },
       payment: {
         title: "¿Listo para empezar?",
@@ -787,35 +627,7 @@ export const translations: Record<Language, Translations> = {
       title: "Lo que dicen los clientes",
       lead: "Resultados reales de quienes confiaron en el trabajo.",
       projectTag: "Proyecto",
-      reviewOffer: "¿Fuiste mi cliente? Deja un testimonio y obtén 10% de descuento en tu próximo proyecto.",
       workana: { label: "Calificación máxima en Workana", reviewsSuffix: "valoraciones", linkLabel: "Ver perfil en Workana" },
-      form: {
-        submitBtn: "Dejar un testimonio",
-        step1Title: "¿Quién eres?",
-        step1Subtitle: "Tu identificación aparecerá junto al testimonio.",
-        photoLabel: "Añadir foto",
-        photoHint: "Foto opcional",
-        nameLabel: "Nombre completo",
-        namePlaceholder: "Tu nombre completo",
-        roleLabel: "Cargo",
-        rolePlaceholder: "Ej: Emprendedor, Diseñador...",
-        companyLabel: "Empresa",
-        companyPlaceholder: "Ej: Mi Empresa (opcional)",
-        nextBtn: "Siguiente →",
-        step2Title: "Tu testimonio",
-        step2Subtitle: "Cuéntame cómo fue trabajar conmigo.",
-        ratingLabel: "Puntuación",
-        textLabel: "Testimonio",
-        textPlaceholder: "Describe tu experiencia...",
-        sendBtn: "Enviar testimonio",
-        sendingBtn: "Enviando...",
-        successTitle: "¡Testimonio enviado!",
-        successText: "¡Gracias! Lo revisaré y publicaré pronto.",
-        closeBtn: "Cerrar",
-        backBtn: "← Volver",
-        projectLabel: "¿Qué proyecto hicimos para ti? (opcional)",
-        projectNone: "Ninguno / opinión general",
-      },
     },
     process: {
       eyebrow: "Cómo construyo",
@@ -864,7 +676,7 @@ export const translations: Record<Language, Translations> = {
         { title: "Mis proyectos", text: "Proyectos reales que entregué. Haz clic en cualquiera para ver pantallas, tecnologías y detalles." },
         { title: "Herramientas gratis", text: "Sistemas que creé y liberé gratis para que uses — sin registro." },
         { title: "Arma tu presupuesto", text: "Elige servicios o un paquete y mira el precio al instante, sin compromiso. Luego solo copia y escríbeme." },
-        { title: "Testimonios", text: "Mira lo que dicen los clientes. ¿Fuiste mi cliente? Deja un testimonio y obtén 10% en tu próximo proyecto." },
+        { title: "Testimonios", text: "Mira lo que dicen los clientes." },
         { title: "Hablemos", text: "¿Listo para empezar? Escríbeme por aquí y damos vida a tu idea." },
       ],
     },

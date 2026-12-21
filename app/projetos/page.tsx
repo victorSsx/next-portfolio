@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ProjectsSection } from "../components/ProjectsSection";
-import { ContactSection } from "../components/ContactSection";
 import { useLanguage } from "../lib/LanguageContext";
 
 export default function ProjetosPage() {
@@ -24,7 +23,6 @@ export default function ProjetosPage() {
       </nav>
 
       <ProjectsSection showFilter />
-      <ContactSection />
     </main>
   );
 }

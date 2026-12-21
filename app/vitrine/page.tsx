@@ -1,7 +1,6 @@
 "use client";
 
 import { ProjectsSection } from "../components/ProjectsSection";
-import { VitrineReviews } from "../components/VitrineReviews";
 import { useLanguage } from "../lib/LanguageContext";
 import { vitrineCopy } from "../lib/vitrine-copy";
 
@@ -39,7 +38,6 @@ export default function VitrinePage() {
       </header>
 
       <ProjectsSection showcase showFilter />
-      <VitrineReviews />
     </main>
   );
 }

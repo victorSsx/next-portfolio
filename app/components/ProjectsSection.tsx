@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { siteData, localizeContent, type Project, type ProjectImage } from "../lib/site-data";
 import { useLanguage } from "../lib/LanguageContext";
 import { vitrineCopy, vitrineScreenshotLabel, vitrineTechnologyLabel } from "../lib/vitrine-copy";
-import { VitrineWorkanaSummary } from "./VitrineReviews";
 
 const projects = siteData.projects;
 
@@ -181,7 +180,7 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
     [filteredProjects, limit, activeTag]
   );
 
-  // Nunca mostra o link "ver todos" (vai para /projetos, que tem contato) no modo vitrine/carrossel.
+  // O modo vitrine/carrossel exibe os projetos na própria página.
   const hasMore = !carousel && !showcase && Boolean(showAllLink) && !activeTag && projects.length > (limit ?? projects.length);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const activeProject = orderedProjects.find((project) => project.id === activeProjectId);
@@ -410,7 +409,6 @@ export function ProjectsSection({ limit, showAllLink, showFilter, carousel, show
           {showcase ? (
             <>
               <h1 className="projects-heading">{copy.title}</h1>
-              <VitrineWorkanaSummary />
             </>
           ) : (
             <>

@@ -11,7 +11,7 @@ const STEP_TARGETS: (string | null)[] = [
   "#projetos h2",
   "#ferramentas h2",
   "#orcamento h2",
-  ".testimonials-cta__offer",
+  "#depoimentos h2",
   "#contato h2",
 ];
 
