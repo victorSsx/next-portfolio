@@ -8446,3 +8446,104 @@ body:has(dialog.project-modal--readme[open]) {
     aspect-ratio: 16 / 9;
   }
 }
+
+.plugin-pricing {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  min-width: 0;
+}
+
+.plugin-pricing label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--white);
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.plugin-pricing :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--black-soft);
+  color: var(--white);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.plugin-pricing :is(input, select, summary):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.plugin-pricing :is(.plugin-pricing__rate, .plugin-pricing__total) {
+  margin: 0;
+  color: var(--gold-strong);
+}
+
+.plugin-pricing :is(.plugin-pricing__range, .plugin-pricing__hint) {
+  margin: 0;
+  font-size: .8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.plugin-pricing details {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.plugin-pricing summary {
+  cursor: pointer;
+  color: var(--white);
+  font-size: .85rem;
+}
+
+.plugin-pricing__table {
+  margin-top: 10px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.plugin-pricing table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .78rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.plugin-pricing :is(th, td) {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.plugin-pricing tbody th {
+  font-weight: 400;
+}
+
+.plugin-pricing :is(thead, tfoot) {
+  color: var(--gold-strong);
+}
+
+.service-card:has(.plugin-pricing) {
+  min-width: 0;
+}
+
+@media (min-width: 721px) {
+  .service-card:has(.plugin-pricing) {
+    grid-column: 1 / -1;
+  }
+
+  .plugin-pricing__table th:first-child {
+    width: 44%;
+  }
+}

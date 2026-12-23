@@ -1170,12 +1170,17 @@ export default function AdminPage() {
                     </select>
                   </label>
                   <label>
-                    Valor (R$)
+                    {activeService.hourlyRate !== undefined ? "Valor por hora (R$)" : "Valor (R$)"}
                     <input
-                      min="0"
+                      min={activeService.hourlyRate !== undefined ? "1" : "0"}
                       type="number"
-                      value={activeService.price}
-                      onChange={(e) => updateService(activeService.id, { price: Number(e.target.value) })}
+                      value={activeService.hourlyRate ?? activeService.price}
+                      onChange={(e) => {
+                        const value = activeService.hourlyRate !== undefined ? Math.max(1, Number(e.target.value)) : Number(e.target.value);
+                        updateService(activeService.id, activeService.hourlyRate !== undefined
+                          ? { hourlyRate: value, price: value * 8 }
+                          : { price: value });
+                      }}
                     />
                   </label>
                   <label>

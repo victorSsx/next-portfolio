@@ -5,6 +5,9 @@ import { siteData, localizeContent, type BudgetService, type CategoryId } from "
 import { useLanguage } from "../lib/LanguageContext";
 import { translations, type Language } from "../lib/translations";
 
+import { DEFAULT_PLUGIN_ESTIMATE, pricePluginService } from "../lib/plugin-pricing";
+import { PluginPricing } from "./PluginPricing";
+
 type BudgetChannel = "workana" | "upwork" | "direto";
 type SendStatus = "idle" | "sending" | "sent" | "error";
 type Currency = "BRL" | "USD";
@@ -179,6 +182,8 @@ export function BudgetSection({ showcase = false, estimateOnly = false }: {
   const [copyStatus, setCopyStatus] = useState("");
   const [sendStatus, setSendStatus] = useState<SendStatus>("idle");
   const [selectedServices, setSelectedServices] = useState<Record<string, number>>({});
+  const [pluginEstimate, setPluginEstimate] = useState(DEFAULT_PLUGIN_ESTIMATE);
+  const pricedServices = useMemo(() => services.map(service => pricePluginService(service, pluginEstimate)), [pluginEstimate]);
   const [hostingOption, setHostingOption] = useState<HostingOption>("have");
 
   const categories = useMemo(
@@ -232,10 +237,10 @@ export function BudgetSection({ showcase = false, estimateOnly = false }: {
 
   const selectedItems = useMemo(
     () =>
-      services
+      pricedServices
         .filter((s) => selectedServices[s.id])
         .map((s) => ({ service: s, quantity: selectedServices[s.id] })),
-    [selectedServices]
+    [selectedServices, pricedServices]
   );
 
   const onceSubtotal = selectedItems.reduce((total, { service, quantity }) => {
@@ -376,9 +381,17 @@ export function BudgetSection({ showcase = false, estimateOnly = false }: {
                     ))}
                   </ul>
                 ) : null}
+                {service.hourlyRate && (
+                  <PluginPricing
+                    rate={service.hourlyRate}
+                    estimate={pluginEstimate}
+                    onChange={setPluginEstimate}
+                    formatAmount={(value) => formatAmount(value, currency)}
+                  />
+                )}
               </div>
               <div className="service-card__footer">
-                <strong>{formatServicePrice(service, currency)}</strong>
+                <strong>{formatServicePrice(pricePluginService(service, pluginEstimate), currency)}</strong>
                 <button
                   className={selectedServices[service.id] && !service.allowQuantity ? "is-selected" : ""}
                   disabled={Boolean(selectedServices[service.id] && !service.allowQuantity)}

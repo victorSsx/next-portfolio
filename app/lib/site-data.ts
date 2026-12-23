@@ -26,6 +26,7 @@ export type BudgetService = {
   category: string;
   title: string;
   price: number;
+  hourlyRate?: number;
   billing: Billing;
   summary: string;
   details?: string[];

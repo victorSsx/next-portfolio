@@ -105,6 +105,8 @@ const normalizeSiteData = (data: Partial<SiteData>): SiteData => ({
           category: String(service.category || "").trim(),
           title: String(service.title || "").trim(),
           price: Number(service.price) || 0,
+          ...(Number(service.hourlyRate) > 0 && Number.isFinite(Number(service.hourlyRate))
+            ? { hourlyRate: Number(service.hourlyRate) } : {}),
           billing: service.billing === "monthly" ? ("monthly" as const) : ("once" as const),
           summary: String(service.summary || "").trim(),
           details: normalizeTextArray(service.details),

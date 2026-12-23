@@ -335,21 +335,22 @@
       "id": "plugin-wordpress",
       "category": "suporte",
       "title": "Criação de plugin WordPress",
-      "price": 297,
+      "price": 320,
       "billing": "once",
-      "summary": "Desenvolvimento de plugin personalizado para adicionar funcionalidades ao WordPress.",
+      "summary": "Desenvolvimento de plugin WordPress com estimativa por complexidade e cobrança por hora.",
       "allowQuantity": false,
       "startingAt": false,
       "i18n": {
         "en": {
           "title": "WordPress plugin development",
-          "summary": "Custom plugin development to add functionality to WordPress."
+          "summary": "WordPress plugin development with complexity estimates and hourly pricing."
         },
         "es": {
           "title": "Creación de plugin WordPress",
-          "summary": "Desarrollo de un plugin personalizado para agregar funcionalidades a WordPress."
+          "summary": "Desarrollo de plugin WordPress con estimación por complejidad y precio por hora."
         }
-      }
+      },
+      "hourlyRate": 40
     },
     {
       "id": "landing-page",
