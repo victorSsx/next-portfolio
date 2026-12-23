@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef } from "react";
 import { useLanguage } from "../lib/LanguageContext";
-import { PLUGIN_LEVELS, PLUGIN_STAGES, type PluginEstimate } from "../lib/plugin-pricing";
+import { PLUGIN_LEVELS, PLUGIN_STAGES, pluginReferenceHours, type PluginEstimate } from "../lib/plugin-pricing";
 
 const COPY = {
-  pt: { level: "Tipo de plugin", hours: "Horas estimadas", difficulty: "Dificuldade", time: "Tempo estimado", estimate: "Estimativa", hourly: "por hora", levels: "Comparar níveis de complexidade", example: "Exemplo de planejamento · 8 horas", stage: "Etapa", total: "Total", hint: "Ajuste as horas conforme o escopo do plugin." },
-  en: { level: "Plugin type", hours: "Estimated hours", difficulty: "Difficulty", time: "Estimated time", estimate: "Estimate", hourly: "per hour", levels: "Compare complexity levels", example: "Planning example · 8 hours", stage: "Stage", total: "Total", hint: "Adjust the hours to match the plugin scope." },
-  es: { level: "Tipo de plugin", hours: "Horas estimadas", difficulty: "Dificultad", time: "Tiempo estimado", estimate: "Estimación", hourly: "por hora", levels: "Comparar niveles de complejidad", example: "Ejemplo de planificación · 8 horas", stage: "Etapa", total: "Total", hint: "Ajusta las horas según el alcance del plugin." },
+  pt: { level: "Tipo de plugin", hours: "Horas estimadas", difficulty: "Dificuldade", time: "Tempo estimado", estimate: "Estimativa", hourly: "por hora", levels: "Comparar níveis de complexidade", example: "Exemplo de planejamento · 8 horas", stage: "Etapa", total: "Total", reference: "Estimativa de referência", info: "Sobre este tipo de plugin", close: "Fechar explicação", hint: "Referência calculada pela média da faixa de horas. O escopo final define a estimativa." },
+  en: { level: "Plugin type", hours: "Estimated hours", difficulty: "Difficulty", time: "Estimated time", estimate: "Estimate", hourly: "per hour", levels: "Compare complexity levels", example: "Planning example · 8 hours", stage: "Stage", total: "Total", reference: "Reference estimate", info: "About this plugin type", close: "Close explanation", hint: "Reference calculated from the midpoint of the hour range. The final scope determines the estimate." },
+  es: { level: "Tipo de plugin", hours: "Horas estimadas", difficulty: "Dificultad", time: "Tiempo estimado", estimate: "Estimación", hourly: "por hora", levels: "Comparar niveles de complejidad", example: "Ejemplo de planificación · 8 horas", stage: "Etapa", total: "Total", reference: "Estimación de referencia", info: "Sobre este tipo de plugin", close: "Cerrar explicación", hint: "Referencia calculada con el promedio del rango de horas. El alcance final determina la estimación." },
 };
 
 export function PluginPricing({ rate, estimate, onChange, formatAmount }: {
@@ -18,37 +18,56 @@ export function PluginPricing({ rate, estimate, onChange, formatAmount }: {
 }) {
   const { lang } = useLanguage();
   const copy = COPY[lang];
-  const [hoursInput, setHoursInput] = useState(String(estimate.hours));
+  const id = useId();
+  const infoDialog = useRef<HTMLDialogElement>(null);
   const level = PLUGIN_LEVELS.find(item => item.id === estimate.level) ?? PLUGIN_LEVELS[3];
+  const hours = pluginReferenceHours(level);
   const time = (item: typeof PLUGIN_LEVELS[number]) => item.min + "–" + item.max + ("openEnded" in item ? "+" : "") + "h";
 
   return (
     <div className="plugin-pricing">
       <p className="plugin-pricing__rate">{formatAmount(rate)} {copy.hourly}</p>
-      <label>
-        {copy.level}
-        <select value={estimate.level} onChange={(event) => {
-          const next = PLUGIN_LEVELS.find(item => item.id === event.target.value);
-          if (!next) return;
-          setHoursInput(String(next.min));
-          onChange({ level: next.id, hours: next.min });
-        }}>
+      <div className="plugin-pricing__selection">
+        <div className="plugin-pricing__label">
+          <label htmlFor={id + "-type"}>{copy.level}</label>
+          <button
+            className="plugin-pricing__info"
+            type="button"
+            aria-label={copy.info + " · " + level.title[lang]}
+            aria-haspopup="dialog"
+            aria-controls={id + "-info"}
+            onClick={() => infoDialog.current?.showModal()}
+          >
+            <span aria-hidden="true">i</span>
+          </button>
+        </div>
+        <select id={id + "-type"} value={estimate.level} onChange={(event) => onChange({ level: event.target.value })}>
           {PLUGIN_LEVELS.map(item => <option key={item.id} value={item.id}>{item.title[lang]}</option>)}
         </select>
-      </label>
+      </div>
       <p className="plugin-pricing__range">
-        {copy.difficulty} {level.difficulty}/10 · {time(level)} · {formatAmount(level.min * rate)}–{formatAmount(level.max * rate)}{"openEnded" in level ? "+" : ""}
+        {copy.difficulty} {level.difficulty}/10 · {copy.time}: {time(level)} · {formatAmount(level.min * rate)}–{formatAmount(level.max * rate)}{"openEnded" in level ? "+" : ""}
       </p>
-      <label>
-        {copy.hours}
-        <input type="number" min="1" step="1" value={hoursInput} onChange={(event) => {
-          setHoursInput(event.target.value);
-          const hours = event.target.valueAsNumber;
-          if (Number.isSafeInteger(hours) && hours >= 1 && Number.isSafeInteger(hours * rate)) onChange({ ...estimate, hours });
-        }} onBlur={() => setHoursInput(String(estimate.hours))} />
-      </label>
+      <p className="plugin-pricing__total" role="status">
+        {copy.reference}: {hours}h × {formatAmount(rate)} = <strong>{formatAmount(hours * rate)}</strong>
+      </p>
       <p className="plugin-pricing__hint">{copy.hint}</p>
-      <p className="plugin-pricing__total" role="status">{estimate.hours}h × {formatAmount(rate)} = <strong>{formatAmount(estimate.hours * rate)}</strong></p>
+      <dialog
+        ref={infoDialog}
+        id={id + "-info"}
+        className="plugin-info"
+        aria-labelledby={id + "-info-title"}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="plugin-info__content">
+          <button className="plugin-info__close" type="button" aria-label={copy.close} onClick={() => infoDialog.current?.close()}>×</button>
+          <h4 id={id + "-info-title"}>{level.title[lang]}</h4>
+          <p>{level.description[lang]}</p>
+          <p className="plugin-pricing__range">{copy.difficulty} {level.difficulty}/10 · {time(level)}</p>
+        </div>
+      </dialog>
       <details>
         <summary>{copy.levels}</summary>
         <div className="plugin-pricing__table">

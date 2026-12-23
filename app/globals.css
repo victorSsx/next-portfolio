@@ -8547,3 +8547,78 @@ body:has(dialog.project-modal--readme[open]) {
     width: 44%;
   }
 }
+
+.plugin-pricing__selection {
+  display: grid;
+  gap: 6px;
+}
+
+.plugin-pricing__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plugin-pricing__info {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: 600 .85rem Georgia, serif;
+  cursor: pointer;
+}
+
+.plugin-pricing__info:hover {
+  border-color: var(--gold);
+  color: var(--gold-strong);
+}
+
+.plugin-info {
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--black-soft);
+  color: var(--white);
+  overflow-y: auto;
+  box-shadow: 0 20px 70px #0008;
+}
+
+.plugin-info::backdrop {
+  background: rgba(0, 0, 0, .72);
+}
+
+body:has(.plugin-info[open]) {
+  overflow: hidden;
+}
+
+.plugin-info__content {
+  padding: 24px;
+}
+
+.plugin-info h4 {
+  margin: 0 28px 14px 0;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.plugin-info__close {
+  float: right;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
