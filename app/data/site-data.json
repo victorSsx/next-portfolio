@@ -332,6 +332,26 @@
   ],
   "services": [
     {
+      "id": "plugin-wordpress",
+      "category": "suporte",
+      "title": "Criação de plugin WordPress",
+      "price": 297,
+      "billing": "once",
+      "summary": "Desenvolvimento de plugin personalizado para adicionar funcionalidades ao WordPress.",
+      "allowQuantity": false,
+      "startingAt": false,
+      "i18n": {
+        "en": {
+          "title": "WordPress plugin development",
+          "summary": "Custom plugin development to add functionality to WordPress."
+        },
+        "es": {
+          "title": "Creación de plugin WordPress",
+          "summary": "Desarrollo de un plugin personalizado para agregar funcionalidades a WordPress."
+        }
+      }
+    },
+    {
       "id": "landing-page",
       "category": "sites",
       "title": "Página de conversão",
